@@ -1,0 +1,97 @@
+'use strict';
+// Settings → Connections (CONTRACT §8, issue #70). Fake keys only.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { startAll, setupOwner, addUser, login, OWNER } = require('./helpers');
+const { parse } = require('../lib/modulefiles');
+
+const FAKE_DEV = 'FakeDevKey12345';
+const FAKE_CUST = 'FakeCustKey67890';
+const FAKE_AI = 'sk-ant-api03-' + 'x'.repeat(40);
+const inbox = (ctx, n) => path.join(ctx.modulesDir, 'gateway', 'inbox', n);
+
+test('Open Dental keys: password again, handed to the gateway drop box, never shown or kept', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  // Wrong password: nothing saved.
+  await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: 'not-my-password' }, { cookie });
+  assert.equal(fs.existsSync(inbox(ctx, 'opendental.env')), false);
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /password was wrong/);
+  // Right password.
+  await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
+  const dropped = parse(fs.readFileSync(inbox(ctx, 'opendental.env'), 'utf8'));
+  assert.equal(dropped.get('OD_DEVELOPER_KEY'), FAKE_DEV);
+  assert.equal(dropped.get('OD_CUSTOMER_KEY'), FAKE_CUST);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(inbox(ctx, 'opendental.env')).mode & 0o077, 0);
+  const page = await ctx.req('GET', '/settings/connections', { cookie });
+  assert.match(page.text, /Waiting for the gateway/);
+  assert.ok(!page.text.includes(FAKE_DEV) && !page.text.includes(FAKE_CUST));
+  // The gateway takes them: the Dashboard has no copy anywhere in its data folder.
+  fs.rmSync(inbox(ctx, 'opendental.env'));
+  for (const f of fs.readdirSync(ctx.dataDir, { recursive: true })) {
+    const full = path.join(ctx.dataDir, f);
+    if (fs.statSync(full).isFile()) {
+      const text = fs.readFileSync(full, 'utf8');
+      assert.ok(!text.includes(FAKE_DEV) && !text.includes(FAKE_CUST), `no copy in ${f}`);
+    }
+  }
+  assert.ok(!ctx.logs.join('\n').includes(FAKE_DEV));
+});
+
+test('gateway status and the Test button', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Gateway not reporting/);
+  fs.mkdirSync(path.join(ctx.modulesDir, 'gateway'), { recursive: true });
+  fs.writeFileSync(path.join(ctx.modulesDir, 'gateway', 'status.json'), JSON.stringify({ opendental: 'ok', testedAt: '2026-11-30T05:00:00Z', stage: 'live', version: '0.18.0', extra: 'ignored' }));
+  const page = await ctx.req('GET', '/settings/connections', { cookie });
+  assert.match(page.text, /Connected/);
+  assert.match(page.text, /Gateway v0\.18\.0, live stage/);
+  await ctx.post('/settings/connections/test', {}, { cookie });
+  assert.ok(fs.existsSync(inbox(ctx, 'test-now')));
+});
+
+test('Anthropic key goes to Voice Charting\'s settings file, write-only', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  await ctx.post('/settings/modules/add', { id: 'voice' }, { cookie });
+  await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password }, { cookie });
+  const env = parse(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8'));
+  assert.equal(env.get('ANTHROPIC_API_KEY'), FAKE_AI);
+  assert.ok(env.get('MODULE_SECRET'), 'the module secret is kept');
+  const page = await ctx.req('GET', '/settings/connections', { cookie });
+  assert.ok(!page.text.includes(FAKE_AI));
+  assert.match(page.text, /Set<\/span>/);
+  await ctx.post('/settings/modules/voice/secret', {}, { cookie });
+  assert.equal(parse(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8')).get('ANTHROPIC_API_KEY'), FAKE_AI, 'a new module secret keeps the key');
+  await ctx.post('/settings/connections/anthropic-clear', { password: OWNER.password }, { cookie });
+  assert.equal(parse(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8')).has('ANTHROPIC_API_KEY'), false);
+});
+
+test('only an owner changes connections; wrong passwords lock it after five tries', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  await addUser(ctx, owner, { username: 'adm', roles: ['admin'] });
+  const { cookie } = await login(ctx, 'adm', 'staff-password-1');
+  assert.equal((await ctx.req('GET', '/settings/connections', { cookie })).status, 200, 'admins can look');
+  await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: 'staff-password-1' }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Only an owner can change/);
+  for (let i = 0; i < 5; i++) await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: 'wrong' }, { cookie: owner });
+  await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password }, { cookie: owner });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie: owner })).text, /Too many wrong passwords/);
+});
+
+test('without the shared folder the page explains, and changes are refused', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /isn.t part of the one-file install/);
+  await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /only in the one-file install/);
+});
