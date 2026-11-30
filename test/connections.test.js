@@ -95,3 +95,25 @@ test('without the shared folder the page explains, and changes are refused', asy
   await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
   assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /only in the one-file install/);
 });
+
+test('Open Dental address (#70): password again, shown back, merged with pending keys, office-only http', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
+  await ctx.post('/settings/connections/od-address', { odAddress: 'http://192.168.1.201:30223/api/v1/', password: OWNER.password }, { cookie });
+  const dropped = parse(fs.readFileSync(inbox(ctx, 'opendental.env'), 'utf8'));
+  assert.equal(dropped.get('OD_BASE_URL'), 'http://192.168.1.201:30223/api/v1');
+  assert.equal(dropped.get('OD_DEVELOPER_KEY'), FAKE_DEV, 'keys still waiting are kept');
+  const page = await ctx.req('GET', '/settings/connections', { cookie });
+  assert.match(page.text, /http:\/\/192\.168\.1\.201:30223\/api\/v1/, 'the address is shown back');
+  assert.ok(!page.text.includes(FAKE_DEV));
+  // Refused: plain http to the internet, a wrong password.
+  fs.rmSync(inbox(ctx, 'opendental.env'));
+  await ctx.post('/settings/connections/od-address', { odAddress: 'http://example.com/api/v1', password: OWNER.password }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /office network/);
+  await ctx.post('/settings/connections/od-address', { odAddress: 'https://api.example.com/api/v1', password: 'wrong' }, { cookie });
+  assert.equal(fs.existsSync(inbox(ctx, 'opendental.env')), false);
+  await ctx.post('/settings/connections/od-address', { odAddress: 'https://api.example.com/api/v1', password: OWNER.password }, { cookie });
+  assert.equal(parse(fs.readFileSync(inbox(ctx, 'opendental.env'), 'utf8')).get('OD_BASE_URL'), 'https://api.example.com/api/v1');
+});
