@@ -79,10 +79,6 @@ npm test
 
 It should end with `# fail 0`.
 
-## Running on Hostinger (design stage)
-
-See [docs/HOSTINGER.md](docs/HOSTINGER.md). In short: a Hostinger **Node.js web app** connected to this repo's `main` branch, entry file `server.js`, plus a few environment variables. It redeploys by itself whenever a pull request is merged.
-
 ## Running on the office server (TrueNAS, live stage)
 
 In the office, the Dashboard runs on the TrueNAS box as an app, next to the gateway and the modules: **[docs/truenas.md](docs/truenas.md)** has every step. In short:
@@ -98,8 +94,8 @@ All settings are explained in `.env.example`. The important ones:
 
 | Setting | Meaning |
 |---|---|
-| `TDC_STAGE` | `design` (Hostinger, fake data) or `live` (office server) |
-| `TLS` | `on`: the Dashboard does HTTPS itself. `off`: something in front of it does (Hostinger) |
+| `TDC_STAGE` | `design` (your own computer, fake data) or `live` (office server) |
+| `TLS` | `on`: the Dashboard does HTTPS itself. `off`: something in front of it does (a proxy) |
 | `HOST`, `PORT` | Where it listens. This computer: `127.0.0.1` / `8443`. Office server: `0.0.0.0` / `443` |
 | `DATA_DIR` | Where accounts and settings are kept (`data` by default; never uploaded to GitHub) |
 | `SETUP_CODE` | Needed once to create the owner account. If empty, a code is written to `data\SETUP-CODE.txt` |
@@ -150,6 +146,6 @@ node scripts\check-module.js http://127.0.0.1:3101 --env C:\path\to\your-module\
 | `public/shared/` | Shared look for every module (CSS, header script, logo) |
 | `examples/hello-module/` | Sample module |
 | `scripts/` | Test certificate, real certificate, contract checker |
-| `docs/` | Hostinger and certificate guides |
+| `docs/` | TrueNAS and certificate guides |
 | `test/` | Automatic tests (fake data only) |
 | `data/`, `certs/`, `.env` | Your accounts, certificates and settings. Never uploaded to GitHub |

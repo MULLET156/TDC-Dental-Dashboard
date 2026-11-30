@@ -118,7 +118,7 @@ Paste each secret straight from that app's settings into this page. Never put it
 
 **Settings → Other apps:** the Lab Tracker, Supply Room and Maintenance Tracker stay on Hostinger. Enter their addresses, then for each one click **Make a new token**, copy it once into that app's `TILE_TOKEN` setting, and choose who sees its tiles. The NAS needs internet access to reach them; the Dashboard asks them for tile counts from the server, never from a browser.
 
-Each app keeps one `TILE_TOKEN`, so once you paste the office token into an app, the Hostinger copy of the Dashboard stops showing that app's tiles. That's expected.
+Each app keeps one `TILE_TOKEN`: pasting a new one replaces the old one.
 
 ## Updates
 
@@ -136,10 +136,6 @@ You can also switch automatic updates off, update now, or roll back in **Setting
 ## Using it from outside the office (later)
 
 The gateway's guide has the steps (move DNS to Cloudflare, tunnel, Cloudflare Access sign-in). For the Dashboard, the tunnel's **Service URL** is `https://127.0.0.1:3443` with **No TLS Verify** on. Never point it at the gateway or a module port. Before the tunnel is turned on, the Dashboard gets an update so its login lockouts count each outside visitor separately; until then, leave `TRUST_PROXY` unset.
-
-## Turning off the Hostinger copy
-
-When the office Dashboard is running and the modules and app tiles show up, the design-stage copy on Hostinger (palevioletred-viper-775768.hostingersite.com) is no longer needed. Ask Claude to remove it, or delete the website in hPanel.
 
 ## Troubleshooting
 
