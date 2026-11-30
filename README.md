@@ -51,7 +51,7 @@ Leave that black window open (closing it stops the Dashboard).
 
 ### 5. Create the owner account
 
-1. You'll see **Create the owner account**. It asks for a **setup code**. Open the folder `data` inside the Dashboard folder and open `SETUP-CODE.txt` with Notepad; copy the code from there.
+1. You'll see **Create the owner account**. It asks for a **setup code**. Copy it from the black window where the Dashboard is running (the line starting "First run"), or open `data\SETUP-CODE.txt` inside the Dashboard folder with Notepad.
 2. Fill in your name, a login name (e.g. `ryan`), a password (10+ characters), and optionally a 4–6 digit PIN.
 3. Click **Create owner account**. You land on the home page with the Hello tiles.
 
@@ -98,7 +98,7 @@ All settings are explained in `.env.example`. The important ones:
 | `TLS` | `on`: the Dashboard does HTTPS itself. `off`: something in front of it does (a proxy) |
 | `HOST`, `PORT` | Where it listens. This computer: `127.0.0.1` / `8443`. Office server: `0.0.0.0` / `443` |
 | `DATA_DIR` | Where accounts and settings are kept (`data` by default; never uploaded to GitHub) |
-| `SETUP_CODE` | Needed once to create the owner account. If empty, a code is written to `data\SETUP-CODE.txt` |
+| `SETUP_CODE` | Needed once to create the owner account. 8 characters or more. If empty (or too short), a code is made up: it's printed in the window or log on each start until the owner exists, and written to `data\SETUP-CODE.txt` |
 | `DEMO_HELLO` | `1` = run the sample module inside the Dashboard |
 
 **Forgot the owner password?** If another owner exists, they can set a new one in **Settings → Staff**. If not, stop the Dashboard, rename `data\users.json` to `users-old.json`, start it again, and create the owner account again (staff accounts would need re-adding; module settings are kept).

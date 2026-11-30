@@ -597,6 +597,5 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 }
 @media (min-width: 641px) { .tdc-settings-here { display: none; } }
 
-/* Settings list headings don't fold (data-nofold), so no fold arrow; the phone step meter is a full-width bar. */
-html .tdc-gh[data-nofold] .tdc-gchev { display: none !important; } /* tdc-shared.css forces it on; asked Shared Design to skip it there */
+/* The phone step meter is a full-width bar (asked Shared Design to put this in tdc-shared.css, #105). */
 .tdc-steps-now .tdc-meter { display: block; width: 100%; }

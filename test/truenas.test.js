@@ -282,3 +282,50 @@ test('runner: a pin holds back other versions; AUTO_UPDATE=off in the YAML wins'
   fs.writeFileSync(path.join(configDir2, 'update.json'), JSON.stringify({ request: 'update-now' }));
   assert.equal(await off.handleRequest(), 'off (AUTO_UPDATE=off in the YAML)');
 });
+
+// ---------- the setup code in the log (#28) ----------
+
+const { chooseSetupCode } = require('../lib/setupcode');
+
+test('SETUP_CODE: trimmed, and ignored when shorter than 8 characters', () => {
+  assert.deepEqual(chooseSetupCode(''), { code: '', warning: '' });
+  assert.deepEqual(chooseSetupCode('   '), { code: '', warning: '' });
+  assert.deepEqual(chooseSetupCode('  long-enough-code \n'), { code: 'long-enough-code', warning: '' });
+  const short = chooseSetupCode(' 1234 ');
+  assert.equal(short.code, '');
+  assert.match(short.warning, /shorter than 8/);
+  assert.ok(!short.warning.includes('1234'), 'the warning never shows the value');
+});
+
+function startAndRead(t, extra) {
+  return (async () => {
+    const config = tmp(t);
+    const port = await freePort();
+    const env = cleanEnv({ TDC_CONFIG_DIR: config, TLS: 'off', HOST: '127.0.0.1', PORT: String(port), DEMO_HELLO: '0', ...extra });
+    const child = spawn(process.execPath, [SERVER], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    t.after(() => child.kill());
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    await waitFor(() => (/First run/.test(out) ? true : null));
+    return { out, config };
+  })();
+}
+
+test('blank SETUP_CODE: the made-up code is printed in the log', async (t) => {
+  const { out, config } = await startAndRead(t, { SETUP_CODE: '' });
+  const code = fs.readFileSync(path.join(config, 'data', 'SETUP-CODE.txt'), 'utf8').trim();
+  assert.ok(out.includes(`The setup code is ${code} `), 'the code itself is in the log');
+});
+
+test('too-short SETUP_CODE: a warning, and a made-up code in the log', async (t) => {
+  const { out, config } = await startAndRead(t, { SETUP_CODE: ' abc ' });
+  assert.match(out, /Warning: SETUP_CODE is shorter than 8/);
+  const code = fs.readFileSync(path.join(config, 'data', 'SETUP-CODE.txt'), 'utf8').trim();
+  assert.ok(out.includes(`The setup code is ${code} `));
+});
+
+test('chosen SETUP_CODE: never printed', async (t) => {
+  const { out } = await startAndRead(t, { SETUP_CODE: '  chosen-by-office  ' });
+  assert.ok(!out.includes('chosen-by-office'));
+  assert.match(out, /You will need the SETUP_CODE/);
+});
