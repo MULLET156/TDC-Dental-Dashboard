@@ -166,9 +166,10 @@
     var header = el('header', { 'class': 'tdc-header' });
     var row = el('div', { 'class': 'tdc-header-in' });
 
-    var brand = el('a', { 'class': 'tdc-brand', href: '/', 'aria-label': 'Toledo Dental Care — Home' }, [
-      logoImg('tdc-logo-full', '/shared/logo-horizontal.png', '/shared/logo-horizontal-dark.png', 'Toledo Dental Care'),
-      logoImg('tdc-logo-mark', '/shared/logo-mark.png', '/shared/logo-mark-dark.png', 'Toledo Dental Care')
+    var practice = 'Toledo Dental Care'; // replaced by the practice's name once /api/nav answers
+    var brand = el('a', { 'class': 'tdc-brand', href: '/', 'aria-label': practice + ' — Home' }, [
+      logoImg('tdc-logo-full', '/shared/logo-horizontal.png', '/shared/logo-horizontal-dark.png', practice),
+      logoImg('tdc-logo-mark', '/shared/logo-mark.png', '/shared/logo-mark-dark.png', practice)
     ]);
     var title = el('p', { 'class': 'tdc-appname-title', text: document.body.getAttribute('data-module-name') || (moduleId === 'dashboard' ? 'Dental Dashboard' : '') });
     var date = el('div', { 'class': 'tdc-appname-date' });
@@ -252,6 +253,10 @@
   }
 
   function fillHeader(me, nav) {
+    if (nav && nav.practice) {
+      document.querySelectorAll('.tdc-brand').forEach(function (a) { a.setAttribute('aria-label', nav.practice + ' — Home'); });
+      document.querySelectorAll('.tdc-brand img').forEach(function (img) { img.setAttribute('alt', nav.practice); });
+    }
     var cur = (nav.modules || []).filter(function (m) { return m.id === parts.moduleId; })[0];
     if (cur && !parts.title.textContent) parts.title.textContent = cur.name;
     if (!parts.title.textContent) parts.title.textContent = 'Dental Dashboard';
