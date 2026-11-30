@@ -243,3 +243,42 @@ test('certificates always parse (serial numbers never start with a zero byte)', 
     assert.match(leaf.serialNumber, /^[4-7]/);
   }
 });
+
+// ---------- Updates page requests (CONTRACT §10 update.json / version.json) ----------
+
+test('runner: "Update now" works with auto-update off; "Roll back" goes back and never reinstalls', async (t) => {
+  const { r, configDir } = await runnerFor(t, fakeRelease('99.1.0'));
+  const baked = require('../package.json').version;
+  r.start();
+  const write = (o) => fs.writeFileSync(path.join(configDir, 'update.json'), JSON.stringify(o));
+  const version = () => JSON.parse(fs.readFileSync(path.join(configDir, 'version.json'), 'utf8'));
+  const control = () => JSON.parse(fs.readFileSync(path.join(configDir, 'update.json'), 'utf8'));
+
+  write({ autoUpdate: false, pin: null, request: null });
+  assert.equal(await r.checkForUpdate(), 'off', 'the nightly check obeys the switch');
+
+  write({ autoUpdate: false, pin: null, request: 'update-now' });
+  assert.equal(await r.handleRequest(), 'updated:99.1.0');
+  assert.equal(control().request, null, 'the request is cleared');
+  assert.equal(control().autoUpdate, false, 'the switch is kept');
+  assert.equal(version().running, '99.1.0');
+  assert.equal(version().previous, baked);
+  assert.equal(version().result, 'updated:99.1.0');
+
+  write({ autoUpdate: true, pin: null, request: 'roll-back' });
+  assert.equal(await r.handleRequest(), 'rolled-back:99.1.0');
+  assert.equal(r.activeDir().version, baked);
+  assert.equal(version().running, baked);
+  assert.equal(await r.checkForUpdate(), 'current', 'the rolled-back version is not installed again');
+  assert.equal(await r.handleRequest(), null, 'nothing to do without a request');
+});
+
+test('runner: a pin holds back other versions; AUTO_UPDATE=off in the YAML wins', async (t) => {
+  const { r, configDir } = await runnerFor(t, fakeRelease('99.2.0'));
+  fs.writeFileSync(path.join(configDir, 'update.json'), JSON.stringify({ autoUpdate: true, pin: '99.0.0', request: 'update-now' }));
+  assert.equal(await r.handleRequest(), 'pinned:99.0.0');
+  const configDir2 = tmp(t);
+  const off = createRunner({ configDir: configDir2, env: { AUTO_UPDATE: 'off' }, fetchImpl: fakeRelease('99.2.0').fetchImpl, quiet: true });
+  fs.writeFileSync(path.join(configDir2, 'update.json'), JSON.stringify({ request: 'update-now' }));
+  assert.equal(await off.handleRequest(), 'off');
+});
