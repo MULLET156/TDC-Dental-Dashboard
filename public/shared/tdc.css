@@ -567,8 +567,6 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
 @media (pointer: coarse) {
   .tdc-hctl, .tdc-hbtn, .tdc-stat, .tdc-seg button, .tdc-tabs a, .tdc-filters-btn { min-height: var(--tdc-touch); }
   .tdc-find input, .tdc-find select { min-height: var(--tdc-touch); }
-  /* DESIGN.md §11: form fields 44px on touch. Same selector as tdc-shared.css (which sets 40px), so this later rule wins. */
-  html :is(.tdc-dialog,.tdc-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select) { min-height: var(--tdc-touch); }
 }
 
 /* ---------- Printing (DESIGN.md §11; the rest is in tdc-shared.css) ---------- */
