@@ -230,7 +230,7 @@ test('runner: AUTO_UPDATE=off never looks for updates', async (t) => {
   const configDir = tmp(t);
   let asked = false;
   const r = createRunner({ configDir, env: { AUTO_UPDATE: 'off' }, fetchImpl: async () => { asked = true; return new Response('{}'); }, quiet: true });
-  assert.equal(await r.checkForUpdate(), 'off');
+  assert.equal(await r.checkForUpdate(), 'off (AUTO_UPDATE=off in the YAML)');
   assert.equal(asked, false);
 });
 
@@ -280,5 +280,5 @@ test('runner: a pin holds back other versions; AUTO_UPDATE=off in the YAML wins'
   const configDir2 = tmp(t);
   const off = createRunner({ configDir: configDir2, env: { AUTO_UPDATE: 'off' }, fetchImpl: fakeRelease('99.2.0').fetchImpl, quiet: true });
   fs.writeFileSync(path.join(configDir2, 'update.json'), JSON.stringify({ request: 'update-now' }));
-  assert.equal(await off.handleRequest(), 'off');
+  assert.equal(await off.handleRequest(), 'off (AUTO_UPDATE=off in the YAML)');
 });

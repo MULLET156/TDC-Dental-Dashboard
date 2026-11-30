@@ -42,7 +42,7 @@ function request(port, method, p, { headers = {}, body = null, cookie = null } =
 // shared: true gives the app a shared module folder (CONTRACT §8), at ctx.modulesDir.
 async function startAll({ hello = true, shared = false, stage = 'design', selfUpdate = false } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-test-'));
-  const modulesDir = shared ? path.join(dataDir, 'modules') : '';
+  const modulesDir = shared ? path.join(dataDir, 'module-settings') : '';
   const selfUpdateDir = selfUpdate ? path.join(dataDir, 'self') : '';
   const clock = { t: Date.now() };
   const logs = [];

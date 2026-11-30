@@ -2,7 +2,7 @@
 #
 # It runs runner.js, which starts the Dashboard with the settings in /config and,
 # once a day, installs newer regular releases from GitHub (checked, with automatic
-# rollback). Set AUTO_UPDATE=off to stay on the version in the image.
+# rollback). AUTO_UPDATE=off in the YAML stays on the version in the image.
 #
 #   docker run -d --name tdc-dashboard --network host --restart unless-stopped --user 568:568 \
 #     -v /srv/tdc-dashboard:/config ghcr.io/mullet156/tdc-dental-dashboard
@@ -18,8 +18,9 @@ COPY lib ./lib
 COPY public ./public
 COPY scripts ./scripts
 COPY examples/hello-module ./examples/hello-module
+# No AUTO_UPDATE here: unset means on, and Settings → Updates can switch it off (#20).
 ENV NODE_ENV=production TDC_CONFIG_DIR=/config TDC_STAGE=live TLS=on OFFICE_CERT=on HOST=0.0.0.0 PORT=3443 \
-    DEMO_HELLO=0 AUTO_UPDATE=on UPDATE_HOUR=3
+    DEMO_HELLO=0 UPDATE_HOUR=3
 # TrueNAS's "apps" user; it must own the /config dataset.
 USER 568:568
 EXPOSE 3443
