@@ -1,0 +1,111 @@
+{
+  "note": "Made-up values only. Real backups use scrypt N 131072. Compare the cipher step on the gzip bytes (gzip output can differ between zlib versions); the AES-GCM step and the keys must match exactly.",
+  "passphrase": "correct horse battery staple",
+  "salt": "AAECAwQFBgcICQoLDA0ODw==",
+  "kdf": {
+    "name": "scrypt",
+    "N": 1024,
+    "r": 8,
+    "p": 1
+  },
+  "masterKey": "mp90zEQd5XGhjEv4WArVH4Z0XRSzkGWtJK2S/AXJlRU=",
+  "partKeys": {
+    "dashboard": "0Xx1VbAExlnZoe5i1ri2XlrvdiHUQYx8EuQi9GWupjw=",
+    "modules": "Fmo3ybMTtcwbhqIeOM8XJuAx6Zqmg0pWDq3PdppyDRU=",
+    "gateway": "T5HQUxXgUwlNxq6/aU1KxrDSgTrEGxXc3wGMu4+ZJOw="
+  },
+  "aad": {
+    "dashboard": "tdc-office-backup/1/dashboard",
+    "modules": "tdc-office-backup/1/modules",
+    "gateway": "tdc-office-backup/1/gateway"
+  },
+  "ivs": {
+    "dashboard": "oKGio6Slpqeoqaqr",
+    "modules": "sLGys7S1tre4ubq7",
+    "gateway": "wMHCw8TFxsfIycrL"
+  },
+  "plaintextGzipBase64": {
+    "dashboard": "H4sIAAAAAAAAA0WNsW7DMAxEfyU4dCSCeNWaNEuBdstSZGBlKhYiSwYlNzUM/XvgOmm3w7t75IyBtcCg5dx9JdYWBJe053ISzT5FmIbw/czYbZtmuwNhzKIZZv7vmj/4Of+myL3AwPFV0i2KgvBAR77K5uPBNAVZJKyjM6Hj3MEgW52G8rL4qOdKsCk6f1meDsq2eCvv673XH+6HIJuDxMIBldD5XJJOMAAhOeet7BkmjiEQ2C7WDLY2jbG8yfRs2pjXWOsdoQEighsBAAA=",
+    "modules": "H4sIAAAAAAAAA1WLMQ7CMBAE/7K1G1p/gRboD7woEc7Z2HdFFPnvSAkUlKOZ2VClGSKWkjyzI+BZ2iJ2Y+tzUcRTAFXumQlxQ5K1T6QhWnOOAK9JjP3fbRC3ct3VUQbUWRHVcw5ofDu7HThGgKhNrdT5ceb6i8xVmS/lxe83PkIqmVasAAAA",
+    "gateway": "H4sIAAAAAAAAA2XKzQqCQBhG4Xt514Oo/TJbnTYWRj9CRMhHfQ4iqTiTMYj3Hi5aRLsD5xnQUmchocnymxwEiqZ7ks24M2VTQwYC/bfhe2Hg+RAwljRD4sGm1DUE7k1dlBpy+F/UtgbyehsFKnZmMmmcxypT23SvDnmiLpDYUMUx9wm7IJzNFxATis7HU7r7MdHL2ITdcrXGOH4ABHs5T78AAAA="
+  },
+  "parts": {
+    "dashboard": {
+      "id": "dashboard",
+      "iv": "oKGio6Slpqeoqaqr",
+      "tag": "0maEZZg1MJUFpMTkgHi8vQ==",
+      "data": "XRz5RPMsi9DFRV0/Qj5vU4E/Kz1i59oo+j+1non2FfXzecyJyTBcPOAwhGdtwfYVWad8kWQJ/BhUgZB7L6oNkAgW0WdTECfxyWhTAYNQFYcjBzTh5hujmNlOq7Dt0oxtHmskA8OPzDfl1h4ZA5wOi9WSQcbDs+PwE4rUw0jlyFLdnpEgeHP1c7fCyqjg/BghnKWvLZ2PIan3GPALMweH8PyXw8OJmVLKAkTzRIEIUoT5VcLpHolUKaI+MaQ6VGoVbpS2LRn/lR5vBx5SO0c="
+    },
+    "modules": {
+      "id": "modules",
+      "iv": "sLGys7S1tre4ubq7",
+      "tag": "n4Kd5QESchJd1SsaARi71w==",
+      "data": "4MtkiFI/4qshR7pkVyR+DCrpVCGZurdPmv3xgFY1GNkNYN53Jk1wsMeyo3VAjKkqKAs3ASq74TCGoDxjxhqUdiHUrPMkwNP/GQgjgCV2/P15mH5awaOgKRq5m+ctDEDqXKSZPzF4RKyslLHyCV3lHepE0mbtjCPoefqRsTW17KGp2g4KyGl7"
+    },
+    "gateway": {
+      "id": "gateway",
+      "iv": "wMHCw8TFxsfIycrL",
+      "tag": "WLwDtaFilqX7MoWXo9MFLA==",
+      "data": "pym2kMJPKZQKQMe2TCbUpYuhM8zQJOjZdXlKHbUeovTMWKu087urTW+BxCpotMh5eT1/bauvjlN5knnnq8m8Z/K5TgxLKZZegNsu0pIcej1zhd1q5nLbXRcxWuG4rhjw940xqdEky/vjm7S7cN8JLS+UE1bqQC8MoCl1bfxHlL8AxSWPcVoaG8doO0u5b5IUab/1Fo67+7i+xLCeDvwXEvQ1MYY="
+    }
+  },
+  "contents": {
+    "dashboard": {
+      "part": "dashboard",
+      "formatVersion": 1,
+      "version": "0.11.0",
+      "users": {
+        "version": 1,
+        "users": [
+          {
+            "username": "fakeowner",
+            "name": "Fake Owner",
+            "roles": [
+              "owner"
+            ],
+            "hash": "scrypt$fake"
+          }
+        ]
+      },
+      "config": {
+        "practiceName": "Example Dental"
+      },
+      "history": "",
+      "officeCa": null,
+      "acme": {
+        "accountKey": null,
+        "dns": null
+      }
+    },
+    "modules": {
+      "part": "modules",
+      "formatVersion": 1,
+      "enabled": {
+        "daysheet": true
+      },
+      "updates": {
+        "daysheet": {
+          "autoUpdate": true,
+          "pin": null,
+          "request": null
+        }
+      },
+      "anthropicKey": null,
+      "tunnelToken": null
+    },
+    "gateway": {
+      "part": "gateway",
+      "formatVersion": 1,
+      "version": "0.21.0",
+      "stage": "design",
+      "config": {
+        "stage": "design",
+        "apps": []
+      },
+      "keys": {
+        "OD_DEVELOPER_KEY": "FakeDevKey12345",
+        "OD_CUSTOMER_KEY": "FakeCustKey678"
+      }
+    }
+  }
+}
