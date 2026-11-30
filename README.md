@@ -6,7 +6,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 
 **Nothing is installed on staff computers or tablets.** They open the link in Chrome or Edge and log in.
 
-## What's in version 0.6
+## What's in version 0.7
 
 - **Logins** for each staff member, with roles (owner, admin, doctor, hygienist, assistant, front desk). Passwords are scrambled with `scrypt` before saving; the Dashboard never stores them as typed.
 - **First-run screen** to create the owner account (protected by a setup code).

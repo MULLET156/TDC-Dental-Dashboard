@@ -32,6 +32,8 @@ const MANIFEST = {
     { id: 'greeting', title: 'Hello tile', path: '/tiles/greeting', roles: ALL_ROLES, refreshSeconds: 60 },
     { id: 'owners', title: 'Owner-only tile', path: '/tiles/owners', roles: ['owner', 'admin'], refreshSeconds: 300 },
   ],
+  // CONTRACT §4: "read", "write" or "none". The sample never calls the gateway.
+  opendental: 'none',
 };
 
 function esc(s) {
