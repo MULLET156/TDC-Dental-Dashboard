@@ -6,6 +6,8 @@
 //   const who = verifyTdcRequest(process.env.MODULE_SECRET, req);
 //   if (!who) { res.writeHead(401); res.end('Unauthorized'); return; }
 //   // who = { user, name, roles: [...], base }
+//   const office = officeFromHeaders(req);
+//   // office = { tz, days, closed }; each is null when the Dashboard didn't send it
 const crypto = require('node:crypto');
 
 const MAX_SKEW_MS = 30 * 1000;
@@ -42,4 +44,33 @@ function hasRole(who, allowed) {
   return !!who && who.roles.some((r) => allowed.includes(r));
 }
 
-module.exports = { verifyTdcRequest, tdcSignature, hasRole, MAX_SKEW_MS };
+// CONTRACT §3 X-TDC-Office, set in Dashboard → Settings → Office:
+//   "tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25"
+// Returns { tz, days, closed }. A part that's missing or not valid is null:
+// then use your own default. "closed=" with nothing after it means no closed dates ([]). Not signed (it grants nothing), so it's only
+// used for dates and times, never for permissions.
+function officeFromHeaders(req) {
+  const out = { tz: null, days: null, closed: null };
+  const raw = req && req.headers && req.headers['x-tdc-office'];
+  if (typeof raw !== 'string' || raw.length > 2000) return out;
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    const key = part.slice(0, i).trim();
+    const val = part.slice(i + 1).trim();
+    if (key === 'closed') { // present but empty = no closed dates
+      out.closed = val.split(',').map((d) => d.trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 60);
+      continue;
+    }
+    if (!val) continue;
+    if (key === 'tz') {
+      try { new Intl.DateTimeFormat('en-US', { timeZone: val }); out.tz = val; } catch { /* not a time zone */ }
+    } else if (key === 'days') {
+      const days = [...new Set(val.split(',').map(Number))].filter((n) => Number.isInteger(n) && n >= 0 && n <= 6).sort();
+      if (days.length) out.days = days;
+    }
+  }
+  return out;
+}
+
+module.exports = { verifyTdcRequest, tdcSignature, hasRole, officeFromHeaders, MAX_SKEW_MS };
