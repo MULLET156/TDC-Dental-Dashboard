@@ -97,6 +97,9 @@ const app = createApp({
       return { kind, validTo: new Date(c.validTo).toISOString() };
     } catch { return { kind: 'Certificate missing', validTo: null }; }
   },
+  // The Dashboard's own update.json / version.json live in its config folder;
+  // the Updates page offers its buttons only when runner.js started it.
+  selfUpdateDir: env.TDC_PARENT_PID ? CONFIG : '',
   modulesDir: env.MODULES_DIR ? path.resolve(CONFIG, expandHome(env.MODULES_DIR)) : '',
 });
 
