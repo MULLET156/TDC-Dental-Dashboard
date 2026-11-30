@@ -416,3 +416,25 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
   .tdc-pagehead, .tdc-card, .tdc-list, .tdc-row { background: #fff !important; color: #000 !important; }
   .tdc-main { max-width: none; padding: 0; }
 }
+
+/* ---------- Dashboard Settings: grouped tabs and the list page (DESIGN.md §5, #105) ---------- */
+.tdc-tabs-label { align-self: center; font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tdc-muted); margin: 0 2px 0 10px; }
+.tdc-tabs-label:first-child { margin-left: 0; }
+.tdc-pagehead .tdc-back { display: none; font-weight: 600; font-size: 15px; line-height: 1; color: inherit; text-decoration: none; margin-right: 6px; }
+.tdc-settings-list { display: grid; gap: 4px; max-width: 760px; }
+a.tdc-row-link { color: inherit; text-decoration: none; }
+a.tdc-row-link:hover { background: var(--tdc-sunk); }
+.tdc-row-icon { width: 22px; height: 22px; flex: none; color: var(--tdc-muted); }
+.tdc-row-sub { margin: 2px 0 0; font-size: 13px; }
+.tdc-row-chev { flex: none; font-size: 22px; line-height: 1; color: var(--tdc-muted); }
+@media (max-width: 640px) {
+  .tdc-settings-tabs { display: none; }
+  .tdc-pagehead .tdc-back { display: inline; }
+  .tdc-pagehead:has(.tdc-back) [data-icon="settings"], .tdc-pagehead:has(.tdc-back) .tdc-settings-title { display: none; }
+  .tdc-pagehead .tdc-settings-here { white-space: nowrap; }
+}
+@media (min-width: 641px) { .tdc-settings-here { display: none; } }
+
+/* Settings list headings don't fold (data-nofold), so no fold arrow; the phone step meter is a full-width bar. */
+html .tdc-gh[data-nofold] .tdc-gchev { display: none !important; } /* tdc-shared.css forces it on; asked Shared Design to skip it there */
+.tdc-steps-now .tdc-meter { display: block; width: 100%; }
