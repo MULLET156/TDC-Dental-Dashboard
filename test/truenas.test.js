@@ -233,3 +233,13 @@ test('runner: AUTO_UPDATE=off never looks for updates', async (t) => {
   assert.equal(await r.checkForUpdate(), 'off');
   assert.equal(asked, false);
 });
+
+test('certificates always parse (serial numbers never start with a zero byte)', () => {
+  const { issue, newKey } = require('../lib/x509');
+  const ca = { cn: 'TDC Office local CA', ...newKey() };
+  for (let i = 0; i < 300; i++) {
+    const k = newKey();
+    const leaf = new crypto.X509Certificate(issue({ cn: 'nas', names: ['192.168.1.20'], days: 30, ...k, issuer: ca }));
+    assert.match(leaf.serialNumber, /^[4-7]/);
+  }
+});
