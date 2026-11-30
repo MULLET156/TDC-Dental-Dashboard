@@ -120,6 +120,10 @@ Paste each secret straight from that app's settings into this page. Never put it
 
 Each app keeps one `TILE_TOKEN`: pasting a new one replaces the old one.
 
+## Backups
+
+Make a **settings backup** in **Settings → Backup** after setup and whenever staff or keys change: one passphrase-locked file to keep on a USB stick or in Google Drive. If the server ever has to be rebuilt, install the Dashboard again and choose **Restore from a backup** on its first screen. TrueNAS should also take daily **snapshots** of the `tdc-office` dataset for everything else (the modules' saved lists and drafts). The install guide's BACKUP.md (TDC-Office-Installer) has the details.
+
 ## Updates
 
 You don't do anything. Once a day at 3 am (`UPDATE_HOUR`), the Dashboard checks GitHub for a newer **regular release** of TDC-Dental-Dashboard. A release only exists after its tests pass. When it finds one:

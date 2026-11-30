@@ -40,13 +40,13 @@ function request(port, method, p, { headers = {}, body = null, cookie = null } =
 }
 
 // shared: true gives the app a shared module folder (CONTRACT §8), at ctx.modulesDir.
-async function startAll({ hello = true, shared = false, stage = 'design', selfUpdate = false } = {}) {
+async function startAll({ hello = true, shared = false, stage = 'design', selfUpdate = false, appOptions = {} } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-test-'));
   const modulesDir = shared ? path.join(dataDir, 'module-settings') : '';
   const selfUpdateDir = selfUpdate ? path.join(dataDir, 'self') : '';
   const clock = { t: Date.now() };
   const logs = [];
-  const make = () => createApp({ stage, dataDir, modulesDir, selfUpdateDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
+  const make = () => createApp({ ...appOptions, stage, dataDir, modulesDir, selfUpdateDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
   const app = make();
   // The server always calls the current app, so restart() can swap it.
   const server = http.createServer((req, res) => ctx.app.handler(req, res));

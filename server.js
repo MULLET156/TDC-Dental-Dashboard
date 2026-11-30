@@ -87,6 +87,7 @@ const app = createApp({
   setupCode: env.SETUP_CODE || '',
   version: pkg.version,
   officeCaFile,
+  certsDir, // the office CA goes in the settings backup (#13)
   // For Settings → Status: where HTTPS comes from and when the certificate ends.
   certInfo: () => {
     if (!tls) return { kind: env.TRUST_PROXY === '1' ? 'Provided by the hosting company' : 'Off (HTTP only)', validTo: null };
