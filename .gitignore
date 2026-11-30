@@ -7,3 +7,4 @@ certs/
 *.tmp
 node_modules/
 examples/hello-module/.env
+dist/

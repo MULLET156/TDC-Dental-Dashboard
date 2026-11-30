@@ -1,0 +1,22 @@
+# TrueNAS SCALE: Apps -> Discover Apps -> (⋮) Install via YAML, paste this, and change the
+# folder on the "volumes" line to the dataset you made for the Dashboard (docs/truenas.md).
+services:
+  tdc-dashboard:
+    image: ghcr.io/mullet156/tdc-dental-dashboard:latest
+    restart: unless-stopped
+    # Host network: staff browsers reach the Dashboard at https://<NAS address>:3443, and
+    # the Dashboard reaches the modules on 127.0.0.1 (3101-3104). The modules and the
+    # gateway listen only on 127.0.0.1, so the Dashboard is the only door in.
+    network_mode: host
+    user: "568:568" # TrueNAS's "apps" user; it must own the dataset below
+    environment:
+      TZ: America/Los_Angeles
+      TDC_STAGE: "live"
+      PORT: "3443" # TrueNAS's own web page uses 80 and 443
+      HOST: "0.0.0.0"
+      OFFICE_CERT: "on" # the office's own certificate until Let's Encrypt (docs/truenas.md)
+      OFFICE_NAMES: "" # optional: extra names staff type, comma-separated (e.g. tdc-office.local)
+      AUTO_UPDATE: "on" # "off" stays on the version in the image
+      UPDATE_HOUR: "3" # checks GitHub for a new release at 3 am
+    volumes:
+      - /mnt/POOL/apps/tdc-dashboard:/config
