@@ -46,6 +46,14 @@ if (officeCert && tls) {
   setInterval(() => { try { ensure(); } catch (e) { console.error('Office certificate renewal failed:', e.message); } }, 24 * 3600000).unref();
 }
 
+// CONTRACT §8/§10: the shared folder for module settings. MODULE_SETTINGS_DIR (or the
+// older name MODULES_DIR) when set; otherwise, in the container (config in /config),
+// /module-settings when that folder is mounted (Installer, TDC-Office-Plan #77).
+const modulesDirSetting = env.MODULE_SETTINGS_DIR || env.MODULES_DIR || '';
+const modulesDir = modulesDirSetting
+  ? path.resolve(CONFIG, expandHome(modulesDirSetting))
+  : (CONFIG === '/config' && fs.existsSync('/module-settings') ? '/module-settings' : '');
+
 // `node server.js --check`: are the settings usable? Used by runner.js before
 // switching to a downloaded version. Prints nothing secret.
 if (process.argv.includes('--check')) {
@@ -100,9 +108,7 @@ const app = createApp({
   // The Dashboard's own update.json / version.json live in its config folder;
   // the Updates page offers its buttons only when runner.js started it.
   selfUpdateDir: env.TDC_PARENT_PID ? CONFIG : '',
-  // CONTRACT §8/§10: the shared folder for module settings, /module-settings in the
-  // container (MODULE_SETTINGS_DIR; MODULES_DIR is the old name). Used only when set.
-  modulesDir: (env.MODULE_SETTINGS_DIR || env.MODULES_DIR) ? path.resolve(CONFIG, expandHome(env.MODULE_SETTINGS_DIR || env.MODULES_DIR)) : '',
+  modulesDir,
 });
 
 let server;
