@@ -482,7 +482,7 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
 .tdc-secret { font-family: var(--tdc-font-mono); word-break: break-all; background: var(--tdc-sunk); border: 1px dashed var(--tdc-accent); padding: 10px; border-radius: 6px; user-select: all; }
 .tdc-pin { letter-spacing: .4em; text-align: center; font-size: 1.5rem !important; font-family: var(--tdc-font-mono) !important; }
 .tdc-login-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 18px; text-align: center; }
-.tdc-login-logo img { height: 96px; width: auto; }
+.tdc-login-logo img { height: 96px; width: auto; max-width: 100%; object-fit: contain; }
 
 /* ---------- 641–1099px: same parts, logo column shrinks, buttons wrap ---------- */
 @media (max-width: 1099px) {
@@ -599,3 +599,15 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 
 /* The phone step meter is a full-width bar (asked Shared Design to put this in tdc-shared.css, #105). */
 .tdc-steps-now .tdc-meter { display: block; width: 100%; }
+
+/* Settings → Office → Logo (#12): a preview next to each upload. Dark-mode
+   previews sit on the dark page colour so the owner sees them as they'll look. */
+.tdc-logo-row { display: grid; grid-template-columns: 200px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--tdc-line); }
+.tdc-logo-row:first-child { border-top: 0; }
+.tdc-logo-preview { height: 72px; display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px solid var(--tdc-line); border-radius: 8px; background: #F4F4EF; }
+.tdc-logo-preview-dark { background: #11191C; }
+.tdc-logo-preview-dark .tdc-muted { color: #9AA6AC; }
+.tdc-logo-preview img { max-height: 100%; max-width: 100%; width: auto; object-fit: contain; }
+@media (max-width: 640px) {
+  .tdc-logo-row { grid-template-columns: 1fr; }
+}
