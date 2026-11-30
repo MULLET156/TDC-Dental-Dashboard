@@ -88,6 +88,15 @@ const app = createApp({
   version: pkg.version,
   officeCaFile,
   // CONTRACT §8/§10: the shared folder for module settings (/modules in the one-file install).
+  // For Settings → Status: where HTTPS comes from and when the certificate ends.
+  certInfo: () => {
+    if (!tls) return { kind: env.TRUST_PROXY === '1' ? 'Provided by the hosting company' : 'Off (HTTP only)', validTo: null };
+    try {
+      const c = new (require('node:crypto').X509Certificate)(fs.readFileSync(certFile));
+      const kind = officeCert ? 'Office certificate (trusted once per device)' : env.ACME_DOMAIN ? "Let's Encrypt" : 'Certificate';
+      return { kind, validTo: new Date(c.validTo).toISOString() };
+    } catch { return { kind: 'Certificate missing', validTo: null }; }
+  },
   modulesDir: env.MODULES_DIR ? path.resolve(CONFIG, expandHome(env.MODULES_DIR)) : '',
 });
 
