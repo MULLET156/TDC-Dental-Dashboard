@@ -435,8 +435,6 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 }
 @media (min-width: 641px) { .tdc-settings-here { display: none; } }
 
-/* The phone step meter is a full-width bar (asked Shared Design to put this in tdc-shared.css, #105). */
-.tdc-steps-now .tdc-meter { display: block; width: 100%; }
 
 /* Settings → Office → Logo (#12): a preview next to each upload. Dark-mode
    previews sit on the dark page colour so the owner sees them as they'll look. */
