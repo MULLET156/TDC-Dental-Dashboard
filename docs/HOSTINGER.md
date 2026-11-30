@@ -38,4 +38,4 @@ Each module (Daysheet, Treatment Finder, …) is its **own** Hostinger Node.js a
 
 ## Updates
 
-Merging a pull request into `main` redeploys automatically. Logins are kept in memory, so everyone is logged out after each deploy; accounts and settings stay (they're in `DATA_DIR`).
+Merging a pull request into `main` redeploys automatically. Accounts, settings and logins are kept in `DATA_DIR`, so a deploy or restart doesn't log anyone out. The usual limits still apply: time while the site was restarting counts as idle time, and every login ends after 12 hours.

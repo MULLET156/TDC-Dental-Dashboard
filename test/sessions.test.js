@@ -124,3 +124,88 @@ test('restarting the Dashboard logs everyone out (sessions live in memory)', asy
   ctx.app.sessions.map.clear();
   assert.equal((await ctx.req('GET', '/api/me', { cookie })).status, 401);
 });
+
+// ---------- Saved sessions (survive a restart) ----------
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+test('a restart or redeploy keeps people logged in', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  await addUser(ctx, owner, { username: 'nopin', roles: ['front'] });
+  const { cookie } = await login(ctx, 'nopin', 'staff-password-1');
+  ctx.restart();
+  const r = await ctx.req('GET', '/api/me', { cookie });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.user, 'nopin');
+});
+
+test('the saved file holds only a hash, never the cookie code', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  const token = owner.split('=')[1];
+  const text = fs.readFileSync(path.join(ctx.dataDir, 'sessions.json'), 'utf8');
+  assert.ok(!text.includes(token), 'raw cookie code must not be on disk');
+  const { hashToken } = require('../lib/sessions');
+  assert.ok(text.includes(hashToken(token)));
+  // A hash copied from the file cannot be used as a cookie.
+  const bad = await ctx.req('GET', '/api/me', { cookie: `__Host-tdc_sid=${hashToken(token)}` });
+  assert.equal(bad.status, 401);
+});
+
+test('time while the server was down counts as idle; 12-hour limit still applies', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  await addUser(ctx, owner, { username: 'nopin', roles: ['front'] });
+  const a = (await login(ctx, 'nopin', 'staff-password-1')).cookie;
+  ctx.clock.t += 31 * MIN;
+  ctx.restart();
+  assert.equal((await ctx.req('GET', '/api/me', { cookie: a })).status, 401, 'idle across the restart');
+
+  const b = (await login(ctx, 'nopin', 'staff-password-1')).cookie;
+  for (let i = 0; i < 25; i++) { ctx.clock.t += 29 * MIN; await ctx.req('POST', '/api/activity', { cookie: b, headers: { origin: ctx.origin } }); }
+  ctx.restart();
+  assert.equal((await ctx.req('GET', '/api/me', { cookie: b })).status, 401, 'over 12 hours');
+  const saved = JSON.parse(fs.readFileSync(path.join(ctx.dataDir, 'sessions.json'), 'utf8'));
+  assert.ok(!saved.sessions.some((s) => s.username === 'nopin'), 'expired sessions are dropped from the file');
+});
+
+test('a restart never unlocks a quick-locked session or resets wrong PINs', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  await ctx.post('/lock', {}, { cookie });
+  for (let i = 0; i < 4; i++) await ctx.post('/unlock', { pin: '1111' }, { cookie });
+  ctx.restart();
+  assert.equal((await ctx.req('GET', '/api/me', { cookie })).status, 423, 'still locked');
+  const last = await ctx.post('/unlock', { pin: '1111' }, { cookie });
+  assert.match(last.text, /Too many wrong PINs/, 'the count carried over');
+});
+
+test('activity is saved, so a restart does not cut short an active session', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  await addUser(ctx, owner, { username: 'nopin', roles: ['front'] });
+  const { cookie } = await login(ctx, 'nopin', 'staff-password-1');
+  ctx.clock.t += 20 * MIN;
+  await ctx.req('POST', '/api/activity', { cookie, headers: { origin: ctx.origin } });
+  ctx.restart(); // close() writes pending activity
+  ctx.clock.t += 20 * MIN; // 40 min after login, 20 after last activity
+  assert.equal((await ctx.req('GET', '/api/me', { cookie })).status, 200);
+});
+
+test('a broken sessions file just means everyone logs in again', async (t) => {
+  const ctx = await startAll({ hello: false });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  ctx.app.close();
+  fs.writeFileSync(path.join(ctx.dataDir, 'sessions.json'), '{not json');
+  ctx.restart();
+  assert.equal((await ctx.req('GET', '/api/me', { cookie })).status, 401);
+  assert.equal((await ctx.req('GET', '/login')).status, 200);
+});

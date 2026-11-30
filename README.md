@@ -12,6 +12,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 - **First-run screen** to create the owner account (protected by a setup code).
 - **Optional PIN** for shared tablets: the screen locks after a few idle minutes (or when you tap **Lock**) and unlocks with the PIN.
 - **Automatic log-out** after 30 idle minutes (adjustable per role) and always after 12 hours.
+- **Restarts don't log anyone out.** Logins are saved in the `data` folder, but only as a scrambled fingerprint (SHA-256) of each browser's login code, so the file can't be used to log in.
 - **Lockout** after 5 wrong passwords for 15 minutes (an owner or admin can clear it), and 20 wrong tries from one device blocks that device for 15 minutes.
 - **Settings** (owner and admin only): staff and roles, modules, links to other apps, which tiles show, login times.
 - **Home page** with tiles from each module. If a module is down, its tiles say **Not responding** and everything else still works.
@@ -65,7 +66,7 @@ Leave that black window open (closing it stops the Dashboard).
 | If you set a PIN: click **Lock** | Lock screen. Enter the PIN to come back |
 | **Settings → Other apps**: add the Lab Tracker address | A **Lab Tracker** card under "Other apps" on the home page |
 | **Settings → Tiles**: untick "Hello tile", Save | That tile disappears from the home page |
-| Close the black window, then reload the page | The page can't load. Start `start.cmd` again: you need to log in again (accounts are kept) |
+| Close the black window, then reload the page | The page can't load. Start `start.cmd` again and reload: you're still logged in (unless you were away longer than the idle time) |
 
 ### 7. Automatic tests (optional)
 

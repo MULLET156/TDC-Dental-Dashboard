@@ -43,8 +43,10 @@ async function startAll({ hello = true } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-test-'));
   const clock = { t: Date.now() };
   const logs = [];
-  const app = createApp({ stage: 'design', dataDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
-  const server = http.createServer(app.handler);
+  const make = () => createApp({ stage: 'design', dataDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
+  const app = make();
+  // The server always calls the current app, so restart() can swap it.
+  const server = http.createServer((req, res) => ctx.app.handler(req, res));
   const port = await listen(server);
   const origin = `http://127.0.0.1:${port}`;
 
@@ -65,8 +67,10 @@ async function startAll({ hello = true } = {}) {
       headers: { 'content-type': 'application/x-www-form-urlencoded', origin, ...(opts.headers || {}) },
       body: new URLSearchParams(form).toString(),
     }),
+    // Like a server restart: a fresh app on the same data folder (in-memory state is gone).
+    restart() { ctx.app.close(); ctx.app = make(); return ctx.app; },
     async close() {
-      app.close();
+      ctx.app.close();
       server.closeAllConnections?.(); helloServer?.closeAllConnections?.();
       await new Promise((r) => server.close(r));
       if (helloServer) await new Promise((r) => helloServer.close(r));
