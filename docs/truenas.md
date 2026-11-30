@@ -96,11 +96,7 @@ The certificate authority is valid for 10 years. The NAS's own certificate renew
 
 ## 5. Create the owner account
 
-In **System → Shell**:
-
-```sh
-sudo cat /mnt/<pool>/tdc-office/dashboard/data/SETUP-CODE.txt
-```
+Open **Apps → the Dashboard → Logs** in TrueNAS and find the line starting **First run**: it shows the setup code. It's shown on every start until the owner account exists, and stops working after that. (If you set `SETUP_CODE` in the YAML yourself, use that instead; it must be 8 characters or more.)
 
 On an office PC, open `https://<NAS address>:3443`, enter that setup code, and create your owner account (name, login, password, optional PIN). Then add staff in **Settings → Staff**.
 

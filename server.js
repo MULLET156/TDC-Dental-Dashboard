@@ -88,11 +88,14 @@ function readTls() {
   }
 }
 
+const { chooseSetupCode } = require('./lib/setupcode');
+const setup = chooseSetupCode(env.SETUP_CODE);
+
 const app = createApp({
   stage, dataDir, tls,
   trustProxy: env.TRUST_PROXY === '1',
   publicUrl: env.PUBLIC_URL || '',
-  setupCode: env.SETUP_CODE || '',
+  setupCode: setup.code,
   version: pkg.version,
   officeCaFile,
   certsDir, // the office CA goes in the settings backup (#13)
@@ -149,9 +152,14 @@ server.listen(port, host, () => {
   const shown = host === '0.0.0.0' ? 'this server\'s address' : host;
   console.log(`TDC Dashboard ${pkg.version} (${stage} stage) is running: ${tls ? 'https' : 'http'}://${shown}:${port}/`);
   if (app.users.count() === 0) {
-    console.log(env.SETUP_CODE
-      ? 'First run: open the address above and create the owner account. You will need the SETUP_CODE from your settings.'
-      : `First run: open the address above and create the owner account. The setup code is in ${path.join(dataDir, 'SETUP-CODE.txt')}`);
+    if (setup.warning) console.log(`Warning: ${setup.warning}`);
+    if (setup.code) {
+      console.log('First run: open the address above and create the owner account. You will need the SETUP_CODE from your settings.');
+    } else {
+      // Printed on every start until the owner exists, so nobody needs a
+      // terminal (#28). It's single-use and stops working with the owner account.
+      console.log(`First run: open the address above and create the owner account. The setup code is ${app.firstRunCode()} (it stops working once the owner account is made). It is also in ${path.join(dataDir, 'SETUP-CODE.txt')}`);
+    }
   }
   startDemo().catch((err) => console.error(`The sample module did not start: ${err.message}`));
 });
