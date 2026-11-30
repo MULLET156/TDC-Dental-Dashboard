@@ -11,10 +11,11 @@ const fakeReq = (v) => ({ headers: v === undefined ? {} : { 'x-tdc-office': v } 
 
 test('officeFromHeaders: parses the contract example and falls back part by part', () => {
   assert.deepEqual(officeFromHeaders(fakeReq('tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25')),
-    { tz: 'America/Los_Angeles', days: [1, 2, 3, 4], closed: ['2026-12-24', '2026-12-25'] });
-  assert.deepEqual(officeFromHeaders(fakeReq()), { tz: null, days: null, closed: null });
-  assert.deepEqual(officeFromHeaders(fakeReq('tz=Not/AZone;days=9;closed=')), { tz: null, days: null, closed: [] });
-  assert.deepEqual(officeFromHeaders(fakeReq('days=5,1,1')), { tz: null, days: [1, 5], closed: null });
+    { tz: 'America/Los_Angeles', days: [1, 2, 3, 4], closed: ['2026-12-24', '2026-12-25'], prov: null });
+  assert.deepEqual(officeFromHeaders(fakeReq()), { tz: null, days: null, closed: null, prov: null });
+  assert.deepEqual(officeFromHeaders(fakeReq('tz=Not/AZone;days=9;closed=')), { tz: null, days: null, closed: [], prov: null });
+  assert.deepEqual(officeFromHeaders(fakeReq('days=5,1,1')), { tz: null, days: [1, 5], closed: null, prov: null });
+  assert.deepEqual(officeFromHeaders(fakeReq('prov=1:blue,22:teal,3:red,x:slate')).prov, { 1: 'blue', 22: 'teal' });
 });
 
 test('until Settings → Office is saved, modules get no X-TDC-Office header', async (t) => {

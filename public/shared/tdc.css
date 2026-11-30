@@ -34,6 +34,18 @@
   --tdc-info: #2F557F;
   --tdc-info-soft: #E0E8F2;
   --tdc-on-solid: #FFFFFF;
+  --tdc-prov-blue: #2B5FAE;
+  --tdc-prov-blue-tint: #E6ECF5;
+  --tdc-prov-teal: #0F7470;
+  --tdc-prov-teal-tint: #E2EEEE;
+  --tdc-prov-purple: #6A3FC4;
+  --tdc-prov-purple-tint: #EDE8F8;
+  --tdc-prov-magenta: #A02A72;
+  --tdc-prov-magenta-tint: #F4E5EE;
+  --tdc-prov-brown: #8A5A1E;
+  --tdc-prov-brown-tint: #F1EBE4;
+  --tdc-prov-slate: #4A5A6A;
+  --tdc-prov-slate-tint: #E9EBED;
   --tdc-k-list: #1C3466; --tdc-k-list-soft: #E4E8EF; --tdc-k-list-ink: #1C3466;
   --tdc-k-log: #4E5833; --tdc-k-log-soft: #E9EBE4; --tdc-k-log-ink: #4E5833;
   --tdc-k-setup: #46575B; --tdc-k-setup-soft: #E8EBEB; --tdc-k-setup-ink: #46575B;
@@ -101,6 +113,18 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
     --tdc-info: #84AAD1;
     --tdc-info-soft: #293C4A;
     --tdc-on-solid: #11191C;
+    --tdc-prov-blue: #6F9BE0;
+    --tdc-prov-blue-tint: #293C4E;
+    --tdc-prov-teal: #3FB8B0;
+    --tdc-prov-teal-tint: #204245;
+    --tdc-prov-purple: #A88BE6;
+    --tdc-prov-purple-tint: #353950;
+    --tdc-prov-magenta: #E07BB8;
+    --tdc-prov-magenta-tint: #403546;
+    --tdc-prov-brown: #D09A55;
+    --tdc-prov-brown-tint: #3D3C33;
+    --tdc-prov-slate: #A3B2C2;
+    --tdc-prov-slate-tint: #344048;
     --tdc-k-list: #85A1DE; --tdc-k-list-soft: #273749; --tdc-k-list-ink: #85A1DE;
     --tdc-k-log: #99AA6B; --tdc-k-log-soft: #2D3A33; --tdc-k-log-ink: #99AA6B;
     --tdc-k-setup: #90A5AA; --tdc-k-setup-soft: #2B393F; --tdc-k-setup-ink: #90A5AA;
@@ -142,6 +166,18 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
   --tdc-info: #84AAD1;
   --tdc-info-soft: #293C4A;
   --tdc-on-solid: #11191C;
+  --tdc-prov-blue: #6F9BE0;
+  --tdc-prov-blue-tint: #293C4E;
+  --tdc-prov-teal: #3FB8B0;
+  --tdc-prov-teal-tint: #204245;
+  --tdc-prov-purple: #A88BE6;
+  --tdc-prov-purple-tint: #353950;
+  --tdc-prov-magenta: #E07BB8;
+  --tdc-prov-magenta-tint: #403546;
+  --tdc-prov-brown: #D09A55;
+  --tdc-prov-brown-tint: #3D3C33;
+  --tdc-prov-slate: #A3B2C2;
+  --tdc-prov-slate-tint: #344048;
   --tdc-k-list: #85A1DE; --tdc-k-list-soft: #273749; --tdc-k-list-ink: #85A1DE;
   --tdc-k-log: #99AA6B; --tdc-k-log-soft: #2D3A33; --tdc-k-log-ink: #99AA6B;
   --tdc-k-setup: #90A5AA; --tdc-k-setup-soft: #2B393F; --tdc-k-setup-ink: #90A5AA;
@@ -414,6 +450,11 @@ html .tdc-gh[data-status] { --gc: var(--s); --gc-soft: var(--s-soft); }
 .tdc-msg-ok { background: var(--tdc-ok-soft); color: var(--tdc-ok); border-color: var(--tdc-ok); }
 .tdc-msg-error { background: var(--tdc-alert-soft); color: var(--tdc-alert); border-color: var(--tdc-alert); }
 .tdc-msg-info { background: var(--tdc-info-soft); color: var(--tdc-info); border-color: var(--tdc-info); }
+
+/* ---------- Provider colours (DESIGN.md §2, #54/#87): dot, chip, tint ---------- */
+.tdc-prov-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; flex: none; }
+.tdc-prov-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; margin-right: 8px; }
+.tdc-prov-pick { border: 0 !important; padding: 6px 0 0 !important; margin: 0; display: flex; flex-wrap: wrap; gap: 0 4px; }
 
 /* ---------- Tables ---------- */
 .tdc-table-wrap { overflow-x: auto; }
