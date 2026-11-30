@@ -7,7 +7,8 @@
 //   if (!who) { res.writeHead(401); res.end('Unauthorized'); return; }
 //   // who = { user, name, roles: [...], base }
 //   const office = officeFromHeaders(req);
-//   // office = { tz, days, closed }; each is null when the Dashboard didn't send it
+//   // office = { tz, days, closed, prov }; each is null when the Dashboard didn't send it
+//   // prov = { 1: 'blue', … }: use var(--tdc-prov-blue) / var(--tdc-prov-blue-tint)
 const crypto = require('node:crypto');
 
 const MAX_SKEW_MS = 30 * 1000;
@@ -46,11 +47,11 @@ function hasRole(who, allowed) {
 
 // CONTRACT §3 X-TDC-Office, set in Dashboard → Settings → Office:
 //   "tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25"
-// Returns { tz, days, closed }. A part that's missing or not valid is null:
+// Returns { tz, days, closed, prov }. A part that's missing or not valid is null:
 // then use your own default. "closed=" with nothing after it means no closed dates ([]). Not signed (it grants nothing), so it's only
 // used for dates and times, never for permissions.
 function officeFromHeaders(req) {
-  const out = { tz: null, days: null, closed: null };
+  const out = { tz: null, days: null, closed: null, prov: null };
   const raw = req && req.headers && req.headers['x-tdc-office'];
   if (typeof raw !== 'string' || raw.length > 2000) return out;
   for (const part of raw.split(';')) {
@@ -63,6 +64,15 @@ function officeFromHeaders(req) {
       continue;
     }
     if (!val) continue;
+    if (key === 'prov') { // provider colours: "1:blue,2:teal" → { 1: 'blue', 2: 'teal' }
+      const prov = {};
+      for (const pair of val.split(',')) {
+        const m = /^(\d{1,10}):(blue|teal|purple|magenta|brown|slate)$/.exec(pair.trim());
+        if (m) prov[Number(m[1])] = m[2];
+      }
+      if (Object.keys(prov).length) out.prov = prov;
+      continue;
+    }
     if (key === 'tz') {
       try { new Intl.DateTimeFormat('en-US', { timeZone: val }); out.tz = val; } catch { /* not a time zone */ }
     } else if (key === 'days') {

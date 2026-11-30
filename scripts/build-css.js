@@ -18,6 +18,10 @@ const LIGHT = {
   // 4.5:1 rule, so text uses one step darker (Design issue filed).
   ok: '#2C7638', 'ok-soft': '#DCEFDF', new: '#56696E', 'new-soft': '#E9EEEF', info: '#2F557F', 'info-soft': '#E0E8F2',
   'on-solid': '#FFFFFF', // text on a solid status / accent fill
+  // DESIGN.md §2 provider colours (#54, #87): a dot, chip or tint, never the status stripe.
+  'prov-blue': '#2B5FAE', 'prov-blue-tint': '#E6ECF5', 'prov-teal': '#0F7470', 'prov-teal-tint': '#E2EEEE',
+  'prov-purple': '#6A3FC4', 'prov-purple-tint': '#EDE8F8', 'prov-magenta': '#A02A72', 'prov-magenta-tint': '#F4E5EE',
+  'prov-brown': '#8A5A1E', 'prov-brown-tint': '#F1EBE4', 'prov-slate': '#4A5A6A', 'prov-slate-tint': '#E9EBED',
 };
 // Dark: base from DESIGN.md §2; status colours lightened (same hue) until text is
 // at least 4.5:1 on their dark soft background, as DESIGN.md §6 says for accents.
@@ -27,6 +31,9 @@ const DARK = {
   alert: '#E98680', 'alert-soft': '#413336', 911: '#C62828', warn: '#F58500', 'warn-soft': '#403522', low: '#F2C12E',
   ok: '#47BB5B', 'ok-soft': '#204032', new: '#96A9AD', 'new-soft': '#2E3C42', info: '#84AAD1', 'info-soft': '#293C4A',
   'on-solid': '#11191C',
+  'prov-blue': '#6F9BE0', 'prov-blue-tint': '#293C4E', 'prov-teal': '#3FB8B0', 'prov-teal-tint': '#204245',
+  'prov-purple': '#A88BE6', 'prov-purple-tint': '#353950', 'prov-magenta': '#E07BB8', 'prov-magenta-tint': '#403546',
+  'prov-brown': '#D09A55', 'prov-brown-tint': '#3D3C33', 'prov-slate': '#A3B2C2', 'prov-slate-tint': '#344048',
 };
 
 // One accent per app (DESIGN.md §2). Dark: lightened only where needed for 4.5:1.
