@@ -17,19 +17,30 @@ Office browsers ──► Dashboard  https://<NAS address>:3443   ◄── Clou
 
 You need TrueNAS SCALE **24.10 (Electric Eel) or newer**, as for the gateway.
 
-## 1. A folder for the Dashboard
+## 1. The data folder
 
-In TrueNAS: **Datasets** → your apps pool → **Add Dataset**.
-- Name: `tdc-dashboard`
+The whole suite keeps its data in **one dataset**, `tdc-office`, with a folder for each part (TDC-Office-Plan PLAN.md, "The data folder"). The Daysheet, Practice Numbers and the gateway use the same dataset, so if you've already made it for one of them, skip to the folders.
+
+In TrueNAS: **Datasets** → your pool → **Add Dataset**.
+- Name: `tdc-office`
 - Dataset Preset: **Apps**
+- Encryption: **on**, type **Key** (keep the key somewhere safe, off the NAS)
 
-Note its path, for example `/mnt/tank/apps/tdc-dashboard`. Below, `/mnt/POOL/...` means that path.
+Then make two folders in it for the Dashboard. In **System → Shell**, replacing `<pool>` with your pool's name (for example `tank`):
 
-The folder will hold `data/` (staff accounts, settings, module secrets, tile tokens, logins), `certs/` (the office certificate) and `code/` (downloaded updates). Nothing else is needed in it: there's no `.env` to fill in.
+```sh
+sudo mkdir -p /mnt/<pool>/tdc-office/dashboard /mnt/<pool>/tdc-office/module-settings
+sudo chown -R 568:568 /mnt/<pool>/tdc-office/dashboard /mnt/<pool>/tdc-office/module-settings
+```
+
+- `dashboard` holds staff logins, settings and the office certificate (`/config` in the app).
+- `module-settings` is where the Dashboard hands settings to the modules and the gateway: each module's secret, its on/off switch, the Open Dental key drop box and update requests (`/module-settings` in the app).
+
+There's no `.env` to fill in.
 
 ## 2. Install the Dashboard app
 
-In TrueNAS: **Apps → Discover Apps → ⋮ (top right) → Install via YAML**. Name it `tdc-dashboard`, and paste [`truenas/compose.yaml`](../truenas/compose.yaml) with the `volumes` line changed to your folder:
+In TrueNAS: **Apps → Discover Apps → ⋮ (top right) → Install via YAML**. Name it `tdc-dashboard`, and paste [`truenas/compose.yaml`](../truenas/compose.yaml) with `<pool>` on the two `volumes` lines replaced by your pool's name:
 
 ```yaml
 services:
@@ -45,10 +56,11 @@ services:
       HOST: "0.0.0.0"
       OFFICE_CERT: "on"
       OFFICE_NAMES: ""
-      AUTO_UPDATE: "on"
+      MODULE_SETTINGS_DIR: "/module-settings"
       UPDATE_HOUR: "3"
     volumes:
-      - /mnt/POOL/apps/tdc-dashboard:/config
+      - /mnt/<pool>/tdc-office/dashboard:/config
+      - /mnt/<pool>/tdc-office/module-settings:/module-settings
 ```
 
 Click **Save**. When the app shows **Running**, open its logs. You should see `starting Dashboard v…`, `office-certificate` and `TDC Dashboard … (live stage) is running: https://this server's address:3443/`.
@@ -87,7 +99,7 @@ The certificate authority is valid for 10 years. The NAS's own certificate renew
 In **System → Shell**:
 
 ```sh
-sudo cat /mnt/POOL/apps/tdc-dashboard/data/SETUP-CODE.txt
+sudo cat /mnt/<pool>/tdc-office/dashboard/data/SETUP-CODE.txt
 ```
 
 On an office PC, open `https://<NAS address>:3443`, enter that setup code, and create your owner account (name, login, password, optional PIN). Then add staff in **Settings → Staff**.
@@ -119,7 +131,7 @@ You don't do anything. Once a day at 3 am (`UPDATE_HOUR`), the Dashboard checks 
 
 Logins survive the switch, so nobody is logged out by an update.
 
-To stay on one version, set `AUTO_UPDATE` to `"off"` in the app's YAML. To roll back by hand, set the image to a version, like `ghcr.io/mullet156/tdc-dental-dashboard:0.2.0`, with `AUTO_UPDATE: "off"`, and delete the `code` folder.
+You can also switch automatic updates off, update now, or roll back in **Settings → Updates** (owner only). To hold a version whatever the Settings page says, add `AUTO_UPDATE: "off"` to the app's YAML: Settings → Updates then shows **set in the install file**. To roll back by hand, set the image to a version, like `ghcr.io/mullet156/tdc-dental-dashboard:0.10.0`, with `AUTO_UPDATE: "off"`, and delete the `code` folder in `tdc-office/dashboard`.
 
 ## Using it from outside the office (later)
 
@@ -135,7 +147,7 @@ When the office Dashboard is running and the modules and app tiles show up, the 
 |---|---|
 | TrueNAS can't download the image | Make the GitHub package public (step 2). |
 | App log: `port 3443 is already in use` | Another app uses 3443. Change `PORT` in the YAML (for example `3444`) and use that in the address. |
-| App log: `could not make the office certificate` | The dataset must belong to the apps user (568). Recreate it with the **Apps** preset, or set its owner to `apps`. |
+| App log: `could not make the office certificate` | The `dashboard` folder must belong to the apps user (568): run the `chown` line from step 1 again. |
 | Browser warning on a device | That device doesn't trust the office certificate yet (step 4), or you typed a name the certificate doesn't cover (add it to `OFFICE_NAMES`, restart the app). |
 | A module tile says "Not responding" | Check that the module's app is running and its address and secret in **Settings → Modules**. |
 | An app tile says "Wrong token" | Make a new token in **Settings → Other apps** and paste it into that app's `TILE_TOKEN`. |

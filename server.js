@@ -87,7 +87,6 @@ const app = createApp({
   setupCode: env.SETUP_CODE || '',
   version: pkg.version,
   officeCaFile,
-  // CONTRACT §8/§10: the shared folder for module settings (/modules in the one-file install).
   // For Settings → Status: where HTTPS comes from and when the certificate ends.
   certInfo: () => {
     if (!tls) return { kind: env.TRUST_PROXY === '1' ? 'Provided by the hosting company' : 'Off (HTTP only)', validTo: null };
@@ -100,7 +99,9 @@ const app = createApp({
   // The Dashboard's own update.json / version.json live in its config folder;
   // the Updates page offers its buttons only when runner.js started it.
   selfUpdateDir: env.TDC_PARENT_PID ? CONFIG : '',
-  modulesDir: env.MODULES_DIR ? path.resolve(CONFIG, expandHome(env.MODULES_DIR)) : '',
+  // CONTRACT §8/§10: the shared folder for module settings, /module-settings in the
+  // container (MODULE_SETTINGS_DIR; MODULES_DIR is the old name). Used only when set.
+  modulesDir: (env.MODULE_SETTINGS_DIR || env.MODULES_DIR) ? path.resolve(CONFIG, expandHome(env.MODULE_SETTINGS_DIR || env.MODULES_DIR)) : '',
 });
 
 let server;
