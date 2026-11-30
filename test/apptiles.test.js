@@ -121,12 +121,37 @@ test('Settings: make a token (shown once), paste one, turn tiles off; roles save
   assert.equal((await ctx.post('/settings/links/lab/token-new', {}, { cookie })).status, 403, 'front desk cannot');
 });
 
-test('module ids cannot take the standalone app names', async (t) => {
+test('a lab/supply/maintenance module, switched on, takes over the app\'s card and tiles (CONTRACT §1, #72)', async (t) => {
   const ctx = await startAll({ hello: false });
   t.after(() => ctx.close());
   const owner = await setupOwner(ctx);
-  await ctx.post('/settings/modules/add', { id: 'lab', baseUrl: 'https://x.example.com' }, { cookie: owner });
-  assert.equal(ctx.app.config.module('lab'), null);
+  await ctx.post('/settings/links', { apps: 'supply', supply: 'https://supply.example.com', roles_supply: 'owner' }, { cookie: owner });
+  await ctx.post('/settings/links/supply/token-new', {}, { cookie: owner });
+  const before = await ctx.req('GET', '/api/nav', { cookie: owner });
+  assert.ok(before.json.links.some((l) => l.id === 'supply'), 'the app card shows');
+  await ctx.post('/settings/modules/add', { id: 'supply', baseUrl: 'https://supply-module.example.com' }, { cookie: owner });
+  assert.ok(ctx.app.config.module('supply'), 'supply is allowed as a module id');
+  const after = await ctx.req('GET', '/api/nav', { cookie: owner });
+  assert.ok(!after.json.links.some((l) => l.id === 'supply'), 'the app card is gone while the module is on');
+  const tiles = await ctx.req('GET', '/api/tiles', { cookie: owner });
+  assert.ok(!tiles.json.tiles.some((x) => x.app && x.module === 'supply'), 'no app tiles while the module is on');
+  assert.match((await ctx.req('GET', '/settings/links', { cookie: owner })).text, /Supply Room now runs as a module/);
+  // Switched off: back to the site.
+  await ctx.post('/settings/modules/supply', { name: 'Supply Room', baseUrl: 'https://supply-module.example.com' }, { cookie: owner });
+  const off = await ctx.req('GET', '/api/nav', { cookie: owner });
+  assert.ok(off.json.links.some((l) => l.id === 'supply'), 'the app card is back');
+});
+
+test('known ports for the three apps; supply and maintenance need no gateway key', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
+  t.after(() => ctx.close());
+  const owner = await setupOwner(ctx);
+  for (const id of ['lab', 'supply', 'maintenance']) await ctx.post('/settings/modules/add', { id }, { cookie: owner });
+  const urls = Object.fromEntries(ctx.app.config.modules().map((m) => [m.id, m.baseUrl]));
+  assert.deepEqual(urls, { lab: 'http://127.0.0.1:3105', supply: 'http://127.0.0.1:3106', maintenance: 'http://127.0.0.1:3107' });
+  const page = (await ctx.req('GET', '/settings/modules', { cookie: owner })).text;
+  assert.equal((page.match(/No gateway key yet/g) || []).length, 1, 'only the Lab Tracker needs one');
+  assert.equal((page.match(/needs no gateway key/g) || []).length, 2);
 });
 
 test('cleanAppTile keeps counts and same-app https links only', () => {
