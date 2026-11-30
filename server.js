@@ -7,7 +7,10 @@ const https = require('node:https');
 const crypto = require('node:crypto');
 
 const ROOT = __dirname;
-require('./lib/env').loadEnv(path.join(ROOT, '.env'));
+// TDC_CONFIG_DIR: the folder with .env, data/ and certs/ (on TrueNAS: /config,
+// set by runner.js). Without it, they live next to this file.
+const CONFIG = process.env.TDC_CONFIG_DIR ? path.resolve(process.env.TDC_CONFIG_DIR) : ROOT;
+require('./lib/env').loadEnv(path.join(CONFIG, '.env'));
 const { createApp } = require('./lib/app');
 const pkg = require('./package.json');
 
@@ -21,9 +24,48 @@ const host = env.HOST || (stage === 'live' && port === 443 ? '0.0.0.0' : '127.0.
 // "~/" means the home folder. On Hostinger, DATA_DIR must be outside the app
 // folder, because every deploy replaces the app folder (docs/HOSTINGER.md).
 const expandHome = (p) => (p && /^~[\\/]/.test(p) ? path.join(require('node:os').homedir(), p.slice(2)) : p);
-const dataDir = path.resolve(ROOT, expandHome(env.DATA_DIR) || 'data');
-const certFile = path.resolve(ROOT, env.TLS_CERT || 'certs/dev-cert.pem');
-const keyFile = path.resolve(ROOT, env.TLS_KEY || 'certs/dev-key.pem');
+const dataDir = path.resolve(CONFIG, expandHome(env.DATA_DIR) || 'data');
+// OFFICE_CERT=on: the office's own certificate authority (lib/officecert.js),
+// until Let's Encrypt works (DNS at Cloudflare). TLS_CERT/TLS_KEY are then ignored.
+const officeCert = (env.OFFICE_CERT || 'off').toLowerCase() === 'on';
+const certsDir = path.join(CONFIG, 'certs');
+let certFile = path.resolve(CONFIG, env.TLS_CERT || 'certs/dev-cert.pem');
+let keyFile = path.resolve(CONFIG, env.TLS_KEY || 'certs/dev-key.pem');
+let officeCaFile = '';
+if (officeCert && tls) {
+  const { ensureOfficeCert, detectNames } = require('./lib/officecert');
+  const ensure = () => {
+    const r = ensureOfficeCert({ dir: certsDir, names: detectNames(env.OFFICE_NAMES || '') });
+    if (r.made.length) console.log(JSON.stringify({ time: new Date().toISOString(), event: 'office-certificate', made: r.made }));
+    return r;
+  };
+  try {
+    ({ certFile, keyFile, caFile: officeCaFile } = ensure());
+  } catch (e) { fail(`could not make the office certificate in ${certsDir}: ${e.message}`); }
+  // Renew 30 days before it ends (the hourly reload below picks up the new file).
+  setInterval(() => { try { ensure(); } catch (e) { console.error('Office certificate renewal failed:', e.message); } }, 24 * 3600000).unref();
+}
+
+// `node server.js --check`: are the settings usable? Used by runner.js before
+// switching to a downloaded version. Prints nothing secret.
+if (process.argv.includes('--check')) {
+  const problems = [];
+  if (!Number.isInteger(port) || port < 1 || port > 65535) problems.push('PORT must be a number from 1 to 65535');
+  for (const f of ['users.json', 'config.json', 'sessions.json']) {
+    try { JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')); } catch (e) { if (e.code !== 'ENOENT') problems.push(`${f} can't be read: ${e.message}`); }
+  }
+  if (tls) { try { fs.readFileSync(certFile); fs.readFileSync(keyFile); } catch { problems.push('the HTTPS certificate files are missing'); } }
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log(`Settings OK (${stage} stage, port ${port}).`);
+  process.exit(0);
+}
+
+// Started by runner.js: stop if the runner goes away, so a leftover Dashboard
+// can never hold the port.
+if (env.TDC_PARENT_PID) {
+  const parent = Number(env.TDC_PARENT_PID);
+  setInterval(() => { try { process.kill(parent, 0); } catch { process.exit(0); } }, 5000).unref();
+}
 
 function fail(text) {
   console.error(`\nCannot start the Dashboard: ${text}\n`);
@@ -34,7 +76,7 @@ function readTls() {
   try { return { cert: fs.readFileSync(certFile), key: fs.readFileSync(keyFile) }; } catch {
     fail(`the HTTPS certificate files were not found:\n  ${certFile}\n  ${keyFile}\n` +
       'For testing on this computer, run:  node scripts/make-dev-cert.js\n' +
-      'For the office server, see docs/CERTIFICATE.md. (On Hostinger, set TLS=off; Hostinger provides HTTPS.)');
+      'For the office server, set OFFICE_CERT=on or see docs/CERTIFICATE.md. (On Hostinger, set TLS=off; Hostinger provides HTTPS.)');
   }
 }
 
@@ -44,6 +86,7 @@ const app = createApp({
   publicUrl: env.PUBLIC_URL || '',
   setupCode: env.SETUP_CODE || '',
   version: pkg.version,
+  officeCaFile,
 });
 
 let server;
@@ -93,7 +136,7 @@ server.listen(port, host, () => {
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') fail(`port ${port} is already in use. Is the Dashboard already running?`);
-  if (err.code === 'EACCES') fail(`not allowed to use port ${port}. Port 443 needs the Dashboard to run as a Windows service or as administrator.`);
+  if (err.code === 'EACCES') fail(`not allowed to use port ${port}. Ports below 1024 need extra rights; on TrueNAS use PORT=3443 (docs/truenas.md).`);
   fail(err.message);
 });
 

@@ -6,7 +6,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 
 **Nothing is installed on staff computers or tablets.** They open the link in Chrome or Edge and log in.
 
-## What's in version 0.1
+## What's in version 0.2
 
 - **Logins** for each staff member, with roles (owner, admin, doctor, hygienist, assistant, front desk). Passwords are scrambled with `scrypt` before saving; the Dashboard never stores them as typed.
 - **First-run screen** to create the owner account (protected by a setup code).
@@ -19,6 +19,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 - **The shared look** for every module, following [DESIGN.md](https://github.com/MULLET156/TDC-Office-Plan/blob/main/DESIGN.md): `/shared/tdc.css`, `/shared/shell.js`, the fonts (`/shared/fonts/`) and the logos. One accent colour per app, a light and a dark theme, and a phone layout with a bottom tab bar. See "The shared look" below.
 - **Sample module** ("Hello") and a **contract checker** for the other module builders.
 - **HTTPS:** a test certificate for this computer, and a built-in Let's Encrypt client for the office server that renews by itself ([docs/CERTIFICATE.md](docs/CERTIFICATE.md)).
+- **Office server (TrueNAS):** an app image that updates itself every night with automatic roll-back, plus the office's own HTTPS certificate until Let's Encrypt is set up ([docs/truenas.md](docs/truenas.md)).
 - **Security:** only this site's own pages can submit forms, security headers on every page, and nothing a browser sends can pretend to be a different staff member.
 
 ## How to test (Windows, on your own computer)
@@ -82,9 +83,14 @@ It should end with `# fail 0`.
 
 See [docs/HOSTINGER.md](docs/HOSTINGER.md). In short: a Hostinger **Node.js web app** connected to this repo's `main` branch, entry file `server.js`, plus a few environment variables. It redeploys by itself whenever a pull request is merged.
 
-## Running on the office server (live stage, later)
+## Running on the office server (TrueNAS, live stage)
 
-The Installer will set this up as a Windows service. The settings that change are in `.env`: `TDC_STAGE=live`, `HOST=0.0.0.0`, `PORT=443`, and the real certificate ([docs/CERTIFICATE.md](docs/CERTIFICATE.md)). Modules are then added in **Settings → Modules** as `http://127.0.0.1:3101` (Daysheet), `:3102` (Treatment Finder), `:3103` (Voice Charting) and `:3104` (Practice Numbers).
+In the office, the Dashboard runs on the TrueNAS box as an app, next to the gateway and the modules: **[docs/truenas.md](docs/truenas.md)** has every step. In short:
+
+- Install it with **Apps → Install via YAML** using [`truenas/compose.yaml`](truenas/compose.yaml). The image is `ghcr.io/mullet156/tdc-dental-dashboard`.
+- Staff open `https://<NAS address>:3443`. Until Let's Encrypt works (DNS at Cloudflare), the Dashboard makes the office's own certificate; each device trusts it once from `/office-ca.crt`.
+- Modules are added in **Settings → Modules** as `http://127.0.0.1:3101` (Daysheet), `:3102` (Treatment Finder), `:3103` (Voice Charting) and `:3104` (Practice Numbers).
+- It updates itself at night from GitHub releases, checks each download, and goes back to the working version if a new one doesn't start. A release is made when `package.json`'s version goes up.
 
 ## Settings file (`.env`)
 
