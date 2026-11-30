@@ -6,10 +6,10 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 
 **Nothing is installed on staff computers or tablets.** They open the link in Chrome or Edge and log in.
 
-## What's in version 0.9
+## What's in version 0.10
 
 - **Logins** for each staff member, with roles (owner, admin, doctor, hygienist, assistant, front desk). Passwords are scrambled with `scrypt` before saving; the Dashboard never stores them as typed.
-- **First-run screen** to create the owner account (protected by a setup code).
+- **First-run screen** to create the owner account (protected by a setup code), then a **setup wizard**: practice name, time zone and clinic days; Open Dental keys; modules on/off; staff; HTTPS. Every step after the owner account can be skipped; the home page reminds the owner until it's done, and **Settings → Status → Restart the setup wizard** runs it again.
 - **Optional PIN** for shared tablets: the screen locks after a few idle minutes (or when you tap **Lock**) and unlocks with the PIN.
 - **Automatic log-out** after 30 idle minutes (adjustable per role) and always after 12 hours.
 - **Restarts don't log anyone out.** Logins are saved in the `data` folder, but only as a scrambled fingerprint (SHA-256) of each browser's login code, so the file can't be used to log in.
