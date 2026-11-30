@@ -1,6 +1,6 @@
 # The office HTTPS certificate (live stage)
 
-**When:** only when the Dashboard moves to the office server (the live stage). During the design stage, Hostinger provides HTTPS and you can skip this whole page. Until the steps below are done, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4).
+**When:** only when the Dashboard moves to the office server (the live stage). Until the steps below are done, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4).
 
 **Why:** browsers only allow the microphone (for Voice Charting) on a secure `https://` page with a certificate they trust. We use a free certificate from **Let's Encrypt** for a name like `office.toledodentalcare.com`. Staff devices need nothing installed: they open the link and log in.
 
