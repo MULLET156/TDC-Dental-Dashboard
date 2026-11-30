@@ -87,6 +87,8 @@ const app = createApp({
   setupCode: env.SETUP_CODE || '',
   version: pkg.version,
   officeCaFile,
+  // CONTRACT §8/§10: the shared folder for module settings (/modules in the one-file install).
+  modulesDir: env.MODULES_DIR ? path.resolve(CONFIG, expandHome(env.MODULES_DIR)) : '',
 });
 
 let server;

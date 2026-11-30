@@ -39,11 +39,13 @@ function request(port, method, p, { headers = {}, body = null, cookie = null } =
   });
 }
 
-async function startAll({ hello = true } = {}) {
+// shared: true gives the app a shared module folder (CONTRACT §8), at ctx.modulesDir.
+async function startAll({ hello = true, shared = false, stage = 'design' } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-test-'));
+  const modulesDir = shared ? path.join(dataDir, 'modules') : '';
   const clock = { t: Date.now() };
   const logs = [];
-  const make = () => createApp({ stage: 'design', dataDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
+  const make = () => createApp({ stage, dataDir, modulesDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
   const app = make();
   // The server always calls the current app, so restart() can swap it.
   const server = http.createServer((req, res) => ctx.app.handler(req, res));
@@ -59,7 +61,7 @@ async function startAll({ hello = true } = {}) {
   }
 
   const ctx = {
-    app, server, port, origin, clock, dataDir, logs, helloServer, helloSecret, helloPort, helloLogs,
+    app, server, port, origin, clock, dataDir, modulesDir, logs, helloServer, helloSecret, helloPort, helloLogs,
     req: (method, p, opts = {}) => request(port, method, p, opts),
     // A browser-like POST from our own pages (form encoded, with Origin).
     post: (p, form, opts = {}) => request(port, 'POST', p, {

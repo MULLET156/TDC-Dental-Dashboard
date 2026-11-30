@@ -6,7 +6,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 
 **Nothing is installed on staff computers or tablets.** They open the link in Chrome or Edge and log in.
 
-## What's in version 0.3
+## What's in version 0.4
 
 - **Logins** for each staff member, with roles (owner, admin, doctor, hygienist, assistant, front desk). Passwords are scrambled with `scrypt` before saving; the Dashboard never stores them as typed.
 - **First-run screen** to create the owner account (protected by a setup code).
@@ -14,7 +14,7 @@ The Dashboard **never talks to Open Dental**. It handles logins and passes each 
 - **Automatic log-out** after 30 idle minutes (adjustable per role) and always after 12 hours.
 - **Restarts don't log anyone out.** Logins are saved in the `data` folder, but only as a scrambled fingerprint (SHA-256) of each browser's login code, so the file can't be used to log in.
 - **Lockout** after 5 wrong passwords for 15 minutes (an owner or admin can clear it), and 20 wrong tries from one device blocks that device for 15 minutes.
-- **Settings** (owner and admin only): staff and roles, **office** (time zone, clinic days and closed dates, sent to every module), modules, links to other apps, which tiles show, login times, and a **history** of every settings change (who, when, what; never a password or key).
+- **Settings** (owner and admin only): staff and roles, **office** (time zone, clinic days and closed dates, sent to every module), modules, links to other apps, which tiles show, login times, and a **history** of every settings change (who, when, what; never a password or key). In the office's one-file install, **Settings → Modules** writes each module's secret into its settings file itself, with an **on/off switch** per module, so nothing is copied by hand.
 - **Home page** with tiles from each module. If a module is down, its tiles say **Not responding** and everything else still works.
 - **The shared look** for every module, following [DESIGN.md](https://github.com/MULLET156/TDC-Office-Plan/blob/main/DESIGN.md): `/shared/tdc.css`, `/shared/shell.js`, the fonts (`/shared/fonts/`) and the logos. One accent colour per app, a light and a dark theme, and a phone layout with a bottom tab bar. See "The shared look" below.
 - **Sample module** ("Hello") and a **contract checker** for the other module builders.
