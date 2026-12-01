@@ -149,7 +149,8 @@ test('demo Open Dental: "Demo database" on Connections and Status, and the Demo 
 test('shell.js draws the Demo data badge only when /api/nav says demo', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'shared', 'shell.js'), 'utf8');
   assert.match(src, /nav && nav\.demo/);
-  assert.match(src, /tdc-badge-warn tdc-demo-badge/);
+  assert.match(src, /tdc-demo-badge tdc-compact/);
   assert.match(src, /tdc-title-row/, 'beside the title, so an ellipsis never hides it');
-  assert.match(src, /text: 'Demo data'/);
+  assert.match(src, /Demo data</);
+  assert.match(src, /Nothing here reaches a real chart/);
 });
