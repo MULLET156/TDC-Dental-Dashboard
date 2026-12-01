@@ -184,3 +184,40 @@ test('a Dashboard without a gateway backs up its own part; the reminder shows wh
   const later = (await login(ctx, OWNER.username, OWNER.password)).cookie; // 31 days later: a new login
   assert.match((await ctx.req('GET', '/settings/backup', { cookie: later })).text, /over 30 days old/);
 });
+
+test('#77 after #140: the file says which Open Dental it was made on; a restore on the other kind says so', async (t) => {
+  const writeStatus = (ctx, o) => {
+    fs.mkdirSync(path.join(ctx.modulesDir, 'gateway'), { recursive: true });
+    fs.writeFileSync(path.join(ctx.modulesDir, 'gateway', 'status.json'), JSON.stringify(o));
+  };
+  const a = await startAll({ hello: false, shared: true });
+  t.after(() => a.close());
+  const gwA = fakeGateway(a);
+  t.after(() => gwA.stop());
+  const cookie = await setupOwner(a);
+  writeStatus(a, { opendental: 'demo', stage: 'design' });
+  const r = await a.post('/settings/backup/make', { passphrase: PASS, passphrase2: PASS, password: OWNER.password }, { cookie });
+  assert.equal(r.status, 200);
+  const file = JSON.parse(r.text);
+  assert.equal(file.opendental, 'demo');
+  assert.equal(file.stage, 'design', 'kept for older readers');
+
+  const c = await startAll({ hello: false, shared: true });
+  t.after(() => c.close());
+  const gwC = fakeGateway(c);
+  t.after(() => gwC.stop());
+  writeStatus(c, { opendental: 'ok', stage: 'live' });
+  const done = await restorePost(c, { code: SETUP_CODE, passphrase: PASS }, r.text);
+  assert.match(done.text, /Restored from the backup/);
+  assert.match(done.text, /made while the suite used the demo database/);
+
+  // Same kind: no note.
+  const d = await startAll({ hello: false, shared: true });
+  t.after(() => d.close());
+  const gwD = fakeGateway(d);
+  t.after(() => gwD.stop());
+  writeStatus(d, { opendental: 'demo' });
+  const same = await restorePost(d, { code: SETUP_CODE, passphrase: PASS }, r.text);
+  assert.match(same.text, /Restored from the backup/);
+  assert.ok(!/made while the suite/.test(same.text));
+});
