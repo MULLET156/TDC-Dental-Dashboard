@@ -37,3 +37,24 @@ test('in-process sample module: a 20 MB upload passes through unchanged', async 
   assert.equal(r.json.bytes, audio.length);
   assert.equal(r.json.sha256, crypto.createHash('sha256').update(audio).digest('hex'));
 });
+
+test('sample module helpers: the CONTRACT §1 demo/real check', async (t) => {
+  const http = require('node:http');
+  const { gatewayDatabase, demoOnly, patientPagesAllowed } = require('../examples/hello-module/tdc-verify');
+  let health = {};
+  const gw = http.createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(health)); });
+  await new Promise((r) => gw.listen(0, '127.0.0.1', r));
+  t.after(() => gw.close());
+  const url = `http://127.0.0.1:${gw.address().port}`;
+  const cases = [[{ opendental: 'demo' }, 'demo'], [{ opendental: 'real' }, 'real'], [{ opendental: 'not-set' }, 'not-set'], [{ stage: 'design' }, 'demo'], [{ stage: 'live' }, 'real'], [{ fake: true }, 'demo'], [{}, null]];
+  for (const [h, want] of cases) { health = h; assert.equal(await gatewayDatabase(url), want, JSON.stringify(h)); }
+  assert.equal(await gatewayDatabase('http://127.0.0.1:9'), null, 'no gateway');
+  assert.equal(demoOnly({ TDC_DEMO_ONLY: 'on' }), true);
+  assert.equal(demoOnly({ TDC_STAGE: 'design' }), true, 'old setting still means demo only');
+  assert.equal(demoOnly({}), false);
+  health = { opendental: 'real' };
+  assert.equal(await patientPagesAllowed(url, { TDC_DEMO_ONLY: 'on' }), false, 'demo-only setup never shows real patients');
+  assert.equal(await patientPagesAllowed(url, {}), true, 'the office works with either');
+  health = { opendental: 'demo' };
+  assert.equal(await patientPagesAllowed(url, { TDC_DEMO_ONLY: 'on' }), true);
+});

@@ -108,7 +108,6 @@ The Dental Dashboard is published as a **Docker image**: **`ghcr.io/mullet156/td
 | Variable | |
 |---|---|
 | `TZ` | Time zone, for example `America/Los_Angeles` |
-| `TDC_STAGE` | `live` in the office |
 | `PORT` | Port staff open, default `3443` |
 | `HOST` | `0.0.0.0` (listen on the office network) |
 | `OFFICE_CERT` | `on`: the office's own HTTPS certificate until Let's Encrypt is set up ([docs/CERTIFICATE.md](docs/CERTIFICATE.md)) |
@@ -133,7 +132,6 @@ The Dental Dashboard is published as a **Docker image**: **`ghcr.io/mullet156/td
        user: "568:568"
        environment:
          TZ: America/Los_Angeles
-         TDC_STAGE: "live"
          PORT: "3443"
          HOST: "0.0.0.0"
          OFFICE_CERT: "on"
@@ -169,7 +167,6 @@ All settings are explained in `.env.example`. The important ones:
 
 | Setting | Meaning |
 |---|---|
-| `TDC_STAGE` | `design` (your own computer, fake data) or `live` (office server) |
 | `TLS` | `on`: the Dashboard does HTTPS itself. `off`: something in front of it does (a proxy) |
 | `HOST`, `PORT` | Where it listens. This computer: `127.0.0.1` / `8443`. Office server: `0.0.0.0` / `443` |
 | `DATA_DIR` | Where accounts and settings are kept (`data` by default; never uploaded to GitHub) |

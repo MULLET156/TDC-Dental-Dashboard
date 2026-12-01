@@ -93,7 +93,7 @@ function readBody(req, limit) {
   });
 }
 
-function createHelloServer({ secret, stage = 'design', log = (l) => console.log(l) }) {
+function createHelloServer({ secret, demoOnly = false, log = (l) => console.log(l) }) {
   if (!secret || secret.length < 64) throw new Error('MODULE_SECRET must be at least 64 hex characters (32 random bytes).');
 
   async function handle(req, res, who) {
@@ -143,7 +143,7 @@ function createHelloServer({ secret, stage = 'design', log = (l) => console.log(
 <tr><th>Login name</th><td>${esc(who.user)}</td></tr>
 <tr><th>Roles</th><td>${who.roles.map((r) => `<span class="tdc-badge">${esc(r)}</span>`).join(' ')}</td></tr>
 <tr><th>Base path</th><td><code>${esc(who.base)}</code></td></tr>
-<tr><th>Stage</th><td><span class="tdc-badge-${stage === 'live' ? 'alert' : 'ok'}">${esc(stage)}</span></td></tr>
+<tr><th>Demo only</th><td><span class="tdc-badge-${demoOnly ? 'ok' : 'warn'}">${demoOnly ? 'on (TDC_DEMO_ONLY)' : 'off'}</span></td></tr>
 </tbody></table>
 </div>
 <div class="tdc-btn-row">
@@ -238,16 +238,20 @@ if (require.main === module) {
       if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
     }
   } catch { /* no .env */ }
-  const stage = process.env.TDC_STAGE || 'design';
+  const { demoOnly } = require('./tdc-verify');
   const port = Number(process.env.PORT || 3100);
-  const host = process.env.HOST || '127.0.0.1'; // CONTRACT §1: live stage listens on 127.0.0.1 only
+  const host = process.env.HOST || '127.0.0.1'; // CONTRACT §1: modules listen on 127.0.0.1 only
   let server;
-  try { server = createHelloServer({ secret: process.env.MODULE_SECRET, stage }); } catch (err) {
+  try { server = createHelloServer({ secret: process.env.MODULE_SECRET, demoOnly: demoOnly() }); } catch (err) {
     console.error(`Cannot start: ${err.message}\nCopy .env.example to .env and paste the secret from Dashboard → Settings → Modules.`);
     process.exit(1);
   }
-  // A real module that reads Open Dental would check here, in the design
-  // stage, that GATEWAY_URL/health says "fake": true, and refuse to start
-  // otherwise (PLAN.md "Two stages"). Hello doesn't use the gateway.
+  // A module that reads Open Dental does the CONTRACT §1 demo/real check here:
+  //   const { patientPagesAllowed } = require('./tdc-verify');
+  //   let allowed = await patientPagesAllowed(process.env.GATEWAY_URL);
+  //   setInterval(async () => { allowed = await patientPagesAllowed(process.env.GATEWAY_URL); }, 5 * 60 * 1000);
+  // and, while `allowed` is false, answers patient pages with a clear message
+  // ("This test setup is connected to a real Open Dental") and clears its cache.
+  // Hello doesn't use the gateway, so it only shows whether TDC_DEMO_ONLY is on.
   server.listen(port, host, () => console.log(`Hello module ${VERSION} listening on http://${host}:${port}/`));
 }

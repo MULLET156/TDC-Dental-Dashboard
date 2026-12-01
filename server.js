@@ -15,12 +15,12 @@ const { createApp } = require('./lib/app');
 const pkg = require('./package.json');
 
 const env = process.env;
-const stage = env.TDC_STAGE || 'design';
-if (!['design', 'live'].includes(stage)) fail('TDC_STAGE must be "design" or "live".');
+// TDC_STAGE is retired (CONTRACT §1, 2026-11-30). Still accepted, and ignored.
+const oldStage = env.TDC_STAGE ? ' TDC_STAGE is no longer used and is ignored; you can remove it.' : '';
 
 const tls = (env.TLS || 'on').toLowerCase() !== 'off';
 const port = Number(env.PORT || (tls ? 8443 : 3000));
-const host = env.HOST || (stage === 'live' && port === 443 ? '0.0.0.0' : '127.0.0.1');
+const host = env.HOST || (port === 443 ? '0.0.0.0' : '127.0.0.1');
 // "~/" means the home folder. On Hostinger, DATA_DIR must be outside the app
 // folder, because every deploy replaces the app folder (docs/HOSTINGER.md).
 const expandHome = (p) => (p && /^~[\\/]/.test(p) ? path.join(require('node:os').homedir(), p.slice(2)) : p);
@@ -64,7 +64,7 @@ if (process.argv.includes('--check')) {
   }
   if (tls) { try { fs.readFileSync(certFile); fs.readFileSync(keyFile); } catch { problems.push('the HTTPS certificate files are missing'); } }
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-  console.log(`Settings OK (${stage} stage, port ${port}).`);
+  console.log(`Settings OK (port ${port}).${oldStage}`);
   process.exit(0);
 }
 
@@ -92,7 +92,7 @@ const { chooseSetupCode } = require('./lib/setupcode');
 const setup = chooseSetupCode(env.SETUP_CODE);
 
 const app = createApp({
-  stage, dataDir, tls,
+  dataDir, tls,
   trustProxy: env.TRUST_PROXY === '1',
   publicUrl: env.PUBLIC_URL || '',
   setupCode: setup.code,
@@ -141,7 +141,7 @@ async function startDemo() {
   if (env.DEMO_HELLO !== '1') return;
   const { createHelloServer } = require('./examples/hello-module/server');
   const secret = crypto.randomBytes(32).toString('hex');
-  const hello = createHelloServer({ secret, stage, log: () => {} });
+  const hello = createHelloServer({ secret, log: () => {} });
   app.config.extraModules.push({
     id: 'hello', name: 'Hello (sample)', baseUrl: 'http://in-process', secret, enabled: true, builtIn: true, inProcess: hello,
   });
@@ -150,7 +150,8 @@ async function startDemo() {
 // The Dashboard is the only server that listens on a port.
 server.listen(port, host, () => {
   const shown = host === '0.0.0.0' ? 'this server\'s address' : host;
-  console.log(`TDC Dashboard ${pkg.version} (${stage} stage) is running: ${tls ? 'https' : 'http'}://${shown}:${port}/`);
+  console.log(`TDC Dashboard ${pkg.version} is running: ${tls ? 'https' : 'http'}://${shown}:${port}/`);
+  if (oldStage) console.log(oldStage.trim());
   if (app.users.count() === 0) {
     if (setup.warning) console.log(`Warning: ${setup.warning}`);
     if (setup.code) {
