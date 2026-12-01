@@ -118,10 +118,10 @@ The Dental Dashboard is published as a **Docker image**: **`ghcr.io/mullet156/td
 
 ### With Docker Compose (any machine)
 
-1. Pick the data folder for the suite, for example `/srv/tdc-office`. Create the Dental Dashboard's folders and give them to user 568:
+1. Pick the data folder for the suite, for example `/srv/dental-office-suite`. Create the Dental Dashboard's folders and give them to user 568:
    ```bash
-   sudo mkdir -p /srv/tdc-office/dashboard /srv/tdc-office/module-settings
-   sudo chown -R 568:568 /srv/tdc-office
+   sudo mkdir -p /srv/dental-office-suite/dashboard /srv/dental-office-suite/module-settings
+   sudo chown -R 568:568 /srv/dental-office-suite
    ```
 2. Save this as `compose.yaml`. It's the same as [`truenas/compose.yaml`](truenas/compose.yaml), with a different folder:
    ```yaml
@@ -139,19 +139,19 @@ The Dental Dashboard is published as a **Docker image**: **`ghcr.io/mullet156/td
          MODULE_SETTINGS_DIR: "/module-settings"
          UPDATE_HOUR: "3"
        volumes:
-         - /srv/tdc-office/dashboard:/config
-         - /srv/tdc-office/module-settings:/module-settings
+         - /srv/dental-office-suite/dashboard:/config
+         - /srv/dental-office-suite/module-settings:/module-settings
    ```
 3. Start it: `docker compose up -d`.
 4. Check it: `curl -k https://127.0.0.1:3443/health` should answer `{"ok":true,…}`. If it doesn't, `docker compose logs` shows why.
 5. Open `https://<server address>:3443` in a browser and create the owner account. Until Let's Encrypt works (DNS at Cloudflare), each device trusts the office certificate once, from `/office-ca.crt`. Then, in **Settings → Modules**, add the modules: `http://127.0.0.1:3101` (Daysheet), `:3102` (Treatment Finder), `:3103` (Voice Charting) and `:3104` (Practice Numbers).
 
-**Docker Desktop (Windows or Mac):** turn on host networking first (**Settings → Resources → Network → Enable host networking**), and use a folder like `C:\tdc-office` instead of `/srv/tdc-office`. This is good for trying it out. For the office, use a Linux Docker host or NAS, or wait for the Windows install.
+**Docker Desktop (Windows or Mac):** turn on host networking first (**Settings → Resources → Network → Enable host networking**), and use a folder like `C:\dental-office-suite` instead of `/srv/dental-office-suite`. This is good for trying it out. For the office, use a Linux Docker host or NAS, or wait for the Windows install.
 
 ### On TrueNAS SCALE
 
-1. **Once for the whole suite:** create a dataset named `tdc-office` with preset **Apps** and **Encryption: Key** (Datasets → Add Dataset). Its path is `/mnt/<pool>/tdc-office`.
-   Then, in **System → Shell**, create this part's folders and give them to the apps user: the same `mkdir` and `chown` lines as in step 1 of the Docker Compose steps, with `/mnt/<pool>/tdc-office` in place of `/srv/tdc-office`. If you skip this, Docker creates the folders owned by the wrong user and the app can't save anything.
+1. **Once for the whole suite:** create a dataset named `dental-office-suite` with preset **Apps** and **Encryption: Key** (Datasets → Add Dataset). Its path is `/mnt/<pool>/dental-office-suite`.
+   Then, in **System → Shell**, create this part's folders and give them to the apps user: the same `mkdir` and `chown` lines as in step 1 of the Docker Compose steps, with `/mnt/<pool>/dental-office-suite` in place of `/srv/dental-office-suite`. If you skip this, Docker creates the folders owned by the wrong user and the app can't save anything.
 2. **Apps → Discover Apps → ⋮ → Install via YAML.** Name the app, then paste [`truenas/compose.yaml`](truenas/compose.yaml) with `<pool>` replaced by your pool's name. Click **Save**.
 3. **Check it:** **Apps →** your app **→ Logs** shows it starting. In **System → Shell**, `curl -k https://127.0.0.1:3443/health` answers `{"ok":true,…}`.
 4. Open `https://<server address>:3443` in a browser and create the owner account. Until Let's Encrypt works (DNS at Cloudflare), each device trusts the office certificate once, from `/office-ca.crt`. Then, in **Settings → Modules**, add the modules: `http://127.0.0.1:3101` (Daysheet), `:3102` (Treatment Finder), `:3103` (Voice Charting) and `:3104` (Practice Numbers).

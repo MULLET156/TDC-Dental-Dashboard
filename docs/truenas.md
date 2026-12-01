@@ -19,18 +19,18 @@ You need TrueNAS SCALE **24.10 (Electric Eel) or newer**, as for the gateway.
 
 ## 1. The data folder
 
-The whole suite keeps its data in **one dataset**, `tdc-office`, with a folder for each part (TDC-Office-Plan PLAN.md, "The data folder"). The Daysheet, Practice Numbers and the gateway use the same dataset, so if you've already made it for one of them, skip to the folders.
+The whole suite keeps its data in **one dataset**, `dental-office-suite`, with a folder for each part (TDC-Office-Plan PLAN.md, "The data folder"). The Daysheet, Practice Numbers and the gateway use the same dataset, so if you've already made it for one of them, skip to the folders.
 
 In TrueNAS: **Datasets** → your pool → **Add Dataset**.
-- Name: `tdc-office`
+- Name: `dental-office-suite`
 - Dataset Preset: **Apps**
 - Encryption: **on**, type **Key** (keep the key somewhere safe, off the NAS)
 
 Then make two folders in it for the Dashboard. In **System → Shell**, replacing `<pool>` with your pool's name (for example `tank`):
 
 ```sh
-sudo mkdir -p /mnt/<pool>/tdc-office/dashboard /mnt/<pool>/tdc-office/module-settings
-sudo chown -R 568:568 /mnt/<pool>/tdc-office/dashboard /mnt/<pool>/tdc-office/module-settings
+sudo mkdir -p /mnt/<pool>/dental-office-suite/dashboard /mnt/<pool>/dental-office-suite/module-settings
+sudo chown -R 568:568 /mnt/<pool>/dental-office-suite/dashboard /mnt/<pool>/dental-office-suite/module-settings
 ```
 
 - `dashboard` holds staff logins, settings and the office certificate (`/config` in the app).
@@ -58,8 +58,8 @@ services:
       MODULE_SETTINGS_DIR: "/module-settings"
       UPDATE_HOUR: "3"
     volumes:
-      - /mnt/<pool>/tdc-office/dashboard:/config
-      - /mnt/<pool>/tdc-office/module-settings:/module-settings
+      - /mnt/<pool>/dental-office-suite/dashboard:/config
+      - /mnt/<pool>/dental-office-suite/module-settings:/module-settings
 ```
 
 Click **Save**. When the app shows **Running**, open its logs. You should see `starting Dashboard v…`, `office-certificate` and `TDC Dashboard … is running: https://this server's address:3443/`.
@@ -118,7 +118,7 @@ Each app keeps one `TILE_TOKEN`: pasting a new one replaces the old one.
 
 ## Backups
 
-Make a **settings backup** in **Settings → Backup** after setup and whenever staff or keys change: one passphrase-locked file to keep on a USB stick or in Google Drive. If the server ever has to be rebuilt, install the Dashboard again and choose **Restore from a backup** on its first screen. TrueNAS should also take daily **snapshots** of the `tdc-office` dataset for everything else (the modules' saved lists and drafts). The install guide's BACKUP.md (TDC-Office-Installer) has the details.
+Make a **settings backup** in **Settings → Backup** after setup and whenever staff or keys change: one passphrase-locked file to keep on a USB stick or in Google Drive. If the server ever has to be rebuilt, install the Dashboard again and choose **Restore from a backup** on its first screen. TrueNAS should also take daily **snapshots** of the `dental-office-suite` dataset for everything else (the modules' saved lists and drafts). The install guide's BACKUP.md (TDC-Office-Installer) has the details.
 
 ## Updates
 
@@ -131,7 +131,7 @@ You don't do anything. Once a day at 3 am (`UPDATE_HOUR`), the Dashboard checks 
 
 Logins survive the switch, so nobody is logged out by an update.
 
-You can also switch automatic updates off, update now, or roll back in **Settings → Updates** (owner only). To hold a version whatever the Settings page says, add `AUTO_UPDATE: "off"` to the app's YAML: Settings → Updates then shows **set in the install file**. To roll back by hand, set the image to a version, like `ghcr.io/mullet156/tdc-dental-dashboard:0.10.0`, with `AUTO_UPDATE: "off"`, and delete the `code` folder in `tdc-office/dashboard`.
+You can also switch automatic updates off, update now, or roll back in **Settings → Updates** (owner only). To hold a version whatever the Settings page says, add `AUTO_UPDATE: "off"` to the app's YAML: Settings → Updates then shows **set in the install file**. To roll back by hand, set the image to a version, like `ghcr.io/mullet156/tdc-dental-dashboard:0.10.0`, with `AUTO_UPDATE: "off"`, and delete the `code` folder in `dental-office-suite/dashboard`.
 
 ## Using it from outside the office (later)
 

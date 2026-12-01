@@ -10,7 +10,7 @@ services:
     # the Dashboard reaches the modules on 127.0.0.1 (3101-3107). The modules and the
     # gateway listen only on 127.0.0.1, so the Dashboard is the only door in.
     network_mode: host
-    user: "568:568" # TrueNAS's "apps" user; it must own the tdc-office dataset
+    user: "568:568" # TrueNAS's "apps" user; it must own the dental-office-suite dataset
     environment:
       TZ: America/Los_Angeles
       PORT: "3443" # TrueNAS's own web page uses 80 and 443
@@ -21,5 +21,5 @@ services:
       UPDATE_HOUR: "3" # checks GitHub for a new release at 3 am (switch it off in Settings → Updates)
       # AUTO_UPDATE: "off" # only to hold this version; Settings → Updates then shows "set in the install file"
     volumes:
-      - /mnt/<pool>/tdc-office/dashboard:/config
-      - /mnt/<pool>/tdc-office/module-settings:/module-settings
+      - /mnt/<pool>/dental-office-suite/dashboard:/config
+      - /mnt/<pool>/dental-office-suite/module-settings:/module-settings
