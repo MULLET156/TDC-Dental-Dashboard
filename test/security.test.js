@@ -133,7 +133,7 @@ test('static files cannot escape the public folder', async (t) => {
   const man = await ctx.req('GET', '/manifest.webmanifest');
   assert.equal(man.status, 200);
   assert.equal(man.headers['content-type'], 'application/manifest+json');
-  assert.equal(man.json.short_name, 'TDC Office');
+  assert.equal(man.json.short_name, 'Office');
   assert.equal((await ctx.req('GET', '/apple-touch-icon.png')).headers['content-type'], 'image/png');
   assert.equal((await ctx.req('GET', '/shared/tdc-shared.js')).status, 200);
   const font = await ctx.req('GET', '/shared/fonts/figtree.woff2');

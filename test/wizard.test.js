@@ -14,7 +14,7 @@ test('a new install goes from the owner account into the wizard; home reminds un
   const r = await ctx.post('/setup', { code: SETUP_CODE, name: OWNER.name, username: OWNER.username, password: OWNER.password, password2: OWNER.password });
   assert.equal(r.headers.location, '/settings/wizard/practice');
   const cookie = require('./helpers').cookieFrom(r);
-  assert.match((await ctx.req('GET', '/', { cookie })).text, /Finish setting up TDC Office:<\/strong> 5 steps left/);
+  assert.match((await ctx.req('GET', '/', { cookie })).text, /Finish setting up Dental Office Suite:<\/strong> 5 steps left/);
 
   // 1. Practice
   await ctx.post('/settings/wizard/practice', { practiceName: 'Example Dental', tz: 'America/Los_Angeles', days: ['1', '2'], closed: '' }, { cookie });

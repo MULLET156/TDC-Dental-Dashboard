@@ -63,7 +63,8 @@ test('office certificate: a CA and a NAS certificate it signs, for the NAS names
   const ca = new crypto.X509Certificate(fs.readFileSync(r.caFile));
   const leaf = new crypto.X509Certificate(fs.readFileSync(r.certFile));
   assert.equal(ca.ca, true);
-  assert.match(ca.subject, /TDC Office local CA/);
+  assert.match(ca.subject, /CN=Office local CA/);
+  assert.ok(!/Toledo|TDC/.test(ca.subject), '#40: nothing practice-specific in a new install');
   assert.equal(leaf.ca, false);
   assert.ok(leaf.checkIssued(ca) && leaf.verify(ca.publicKey));
   assert.match(leaf.subjectAltName, /IP Address:192\.168\.50\.10/);
@@ -122,7 +123,7 @@ test('server.js with a config folder: office HTTPS that verifies against the off
   assert.equal(JSON.parse(health.body).ok, true);
   const dl = await httpsGet(port, '/office-ca.crt', ca);
   assert.equal(dl.status, 200);
-  assert.match(dl.headers['content-disposition'], /TDC-Office-CA\.crt/);
+  assert.match(dl.headers['content-disposition'], /Office-CA\.crt/);
   assert.equal(dl.body, ca.toString());
   assert.ok(!dl.body.includes('PRIVATE KEY'));
   assert.ok(fs.existsSync(path.join(config, 'data', 'SETUP-CODE.txt')), 'data/ lives in the config folder');

@@ -46,7 +46,8 @@ async function startAll({ hello = true, shared = false, stage = 'design', selfUp
   const selfUpdateDir = selfUpdate ? path.join(dataDir, 'self') : '';
   const clock = { t: Date.now() };
   const logs = [];
-  const make = () => createApp({ ...appOptions, stage, dataDir, modulesDir, selfUpdateDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
+  // Suite modules count as installed in tests unless a test says otherwise (#39).
+  const make = () => createApp({ moduleProbe: async () => true, ...appOptions, stage, dataDir, modulesDir, selfUpdateDir, setupCode: SETUP_CODE, version: '0.1.0-test', now: () => clock.t, log: (l) => logs.push(l) });
   const app = make();
   // The server always calls the current app, so restart() can swap it.
   const server = http.createServer((req, res) => ctx.app.handler(req, res));

@@ -282,7 +282,8 @@ html .tdc-gh[data-status] { --gc: var(--s); --gc-soft: var(--s-soft); }
 .tdc-tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--tdc-accent); }
 .tdc-tile-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--tdc-line); }
 .tdc-tile-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--tdc-accent-soft); color: var(--tdc-accent-ink); flex: none; }
-.tdc-tile-name { font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 800; font-size: 20px; color: var(--tdc-ink); text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Up to two lines before "…" (#39: "Lab cases due before s…" at 1400px). */
+.tdc-tile-name { font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 800; font-size: 20px; line-height: 1.2; color: var(--tdc-ink); text-decoration: none; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .tdc-tile-open { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--tdc-accent-ink); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tdc-touch); }
 .tdc-tile-value { font-family: var(--tdc-font-mono); font-size: 24px; font-weight: 700; color: var(--s-text, var(--tdc-ink)); }
 .tdc-tile-title { font-weight: 600; color: var(--tdc-ink); text-decoration: none; }
@@ -442,6 +443,8 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 .tdc-logo-row:first-child { border-top: 0; }
 .tdc-logo-preview { height: 72px; display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px solid var(--tdc-line); border-radius: 8px; background: #F4F4EF; }
 .tdc-logo-preview-dark { background: #11191C; }
+/* Fixed backgrounds, so fixed muted text (#39: the light one stayed light in dark mode). 5.4:1 and 7.1:1. */
+.tdc-logo-preview .tdc-muted { color: #5B6660; }
 .tdc-logo-preview-dark .tdc-muted { color: #9AA6AC; }
 .tdc-logo-preview img { max-height: 100%; max-width: 100%; width: auto; object-fit: contain; }
 @media (max-width: 640px) {
@@ -452,3 +455,10 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 .tdc-qr-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .tdc-qr-box { flex: none; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--tdc-line); line-height: 0; }
 .tdc-qr { display: block; width: 200px; height: 200px; }
+
+/* Settings → Modules: the on/off button on each module's row; "Coming soon" rows greyed (#39). */
+.tdc-mod-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0; }
+.tdc-mod-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.tdc-mod details { margin-top: 8px; }
+.tdc-mod-switch { margin: 0; }
+.tdc-soon, .tdc-soon strong { color: var(--tdc-muted); } /* not opacity: muted text keeps its contrast */

@@ -47,7 +47,7 @@ test('no upload: the TDC logo files are served, and re-checked on every load', a
   assert.ok(r.headers.etag);
   const again = await ctx.req('GET', '/shared/logo-horizontal.png', { headers: { 'if-none-match': r.headers.etag } });
   assert.equal(again.status, 304);
-  assert.match((await ctx.req('GET', '/manifest.webmanifest')).text, /TDC Office/);
+  assert.match((await ctx.req('GET', '/manifest.webmanifest')).text, /Dental Office Suite/, '#40: neutral name until the practice is set');
 });
 
 test('upload the logo: served at the shared logo and icon addresses, for every module', async (t) => {
