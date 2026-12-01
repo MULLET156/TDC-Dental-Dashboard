@@ -154,3 +154,41 @@ test('shell.js draws the Demo data badge only when /api/nav says demo', () => {
   assert.match(src, /Demo data</);
   assert.match(src, /Nothing here reaches a real chart/);
 });
+
+test('Anthropic key: only to Voice Charting and Insurance while they\'re on (CONTRACT §8, Insurance #193)', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  const envOf = (id) => { try { return parse(fs.readFileSync(path.join(ctx.modulesDir, id, 'module.env'), 'utf8')); } catch { return null; } };
+  // Neither on: refused, and nothing written.
+  await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Turn on Voice Charting or Insurance/);
+  assert.equal(envOf('insurance'), null);
+  // Both on: both get it.
+  await ctx.post('/settings/modules/add', { id: 'voice' }, { cookie });
+  await ctx.post('/settings/modules/add', { id: 'insurance' }, { cookie });
+  assert.equal(ctx.app.config.module('insurance').baseUrl, 'http://127.0.0.1:3108');
+  await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password }, { cookie });
+  assert.equal(envOf('voice').get('ANTHROPIC_API_KEY'), FAKE_AI);
+  assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), FAKE_AI);
+  assert.match((await ctx.req('GET', '/settings/history', { cookie })).text, /Anthropic key saved for Voice Charting and Insurance/);
+  // Insurance off: its copy goes; Voice keeps it. On again: it's back.
+  await ctx.post('/settings/modules/insurance/switch', { on: '0' }, { cookie });
+  assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), undefined);
+  assert.ok(envOf('insurance').get('MODULE_SECRET'), 'other lines kept');
+  assert.equal(envOf('voice').get('ANTHROPIC_API_KEY'), FAKE_AI);
+  await ctx.post('/settings/modules/insurance/switch', { on: '1' }, { cookie });
+  assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), FAKE_AI);
+  // Both off: the key isn't lost.
+  await ctx.post('/settings/modules/insurance/switch', { on: '0' }, { cookie });
+  await ctx.post('/settings/modules/voice/switch', { on: '0' }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /neither is on now/);
+  await ctx.post('/settings/modules/insurance/switch', { on: '1' }, { cookie });
+  assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), FAKE_AI);
+  // Remove: gone from both.
+  await ctx.post('/settings/connections/anthropic-clear', { password: OWNER.password }, { cookie });
+  assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), undefined);
+  assert.equal(envOf('voice').get('ANTHROPIC_API_KEY'), undefined);
+  // The key never shows in a page or the history.
+  assert.ok(!(await ctx.req('GET', '/settings/history', { cookie })).text.includes(FAKE_AI));
+});

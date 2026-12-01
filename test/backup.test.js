@@ -88,6 +88,7 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   await addUser(a, cookie, { username: 'front1', roles: ['front'] });
   await a.post('/settings/office', { tz: 'America/Los_Angeles', days: ['1', '2', '3', '4'] }, { cookie });
   await a.post('/settings/modules/add', { id: 'daysheet' }, { cookie });
+  await a.post('/settings/modules/add', { id: 'voice' }, { cookie }); // the key goes only to modules that are on
   await a.post('/settings/connections/anthropic', { anthropicKey: 'sk-ant-api03-' + 'f'.repeat(40), password: OWNER.password }, { cookie });
   await a.post('/settings/updates/daysheet/auto', { autoUpdate: '0' }, { cookie });
   a.app.config.setPracticeName('Example Dental');
@@ -136,7 +137,7 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   assert.notEqual(c.app.config.module('daysheet').secret, oldSecret, 'module secrets are made fresh');
   const env = fs.readFileSync(path.join(c.modulesDir, 'daysheet', 'module.env'), 'utf8');
   assert.match(env, new RegExp(`MODULE_SECRET=${c.app.config.module('daysheet').secret}`));
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'enabled.json'), 'utf8')), { daysheet: true });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'enabled.json'), 'utf8')), { daysheet: true, voice: true });
   assert.equal(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'daysheet', 'update.json'), 'utf8')).autoUpdate, false);
   assert.match(fs.readFileSync(path.join(c.modulesDir, 'voice', 'module.env'), 'utf8'), /ANTHROPIC_API_KEY=sk-ant-/);
   // The gateway got its part, opened it with the derived key, and reported back.
