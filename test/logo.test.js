@@ -37,7 +37,7 @@ test('sniff: PNG, JPEG and WebP by their first bytes; SVG and others refused', (
   assert.equal(sniff(Buffer.from('GIF89a......')), null);
 });
 
-test('no upload: the TDC logo files are served, and re-checked on every load', async (t) => {
+test('no upload: the suite\'s own logo files are served, and re-checked on every load', async (t) => {
   const ctx = await startAll({ hello: false });
   t.after(() => ctx.close());
   const r = await ctx.req('GET', '/shared/logo-horizontal.png');
@@ -54,7 +54,7 @@ test('upload the logo: served at the shared logo and icon addresses, for every m
   const ctx = await startAll({ hello: false });
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
-  assert.match(await flash(ctx, cookie), /The TDC logo is shown now/);
+  assert.match(await flash(ctx, cookie), /The Dental Office Suite logo is shown now/);
 
   // The others need the main logo first.
   await upload(ctx, cookie, { mark: PNG });
@@ -93,7 +93,7 @@ test('upload the logo: served at the shared logo and icon addresses, for every m
   // History names what changed, never the picture.
   const hist = (await ctx.req('GET', '/settings/history', { cookie })).text;
   assert.match(hist, /Logo saved/);
-  assert.match(hist, /back to the TDC logo/);
+  assert.match(hist, /back to the Dental Office Suite logo/);
 });
 
 test('refused: SVG, other files, over 1 MB, nothing chosen, and staff without Settings', async (t) => {
@@ -163,4 +163,13 @@ test('the logo goes in the settings backup and comes back on restore', async (t)
   assert.match(done.text, /Restored from the backup/);
   assert.equal((await c.req('GET', '/shared/logo-horizontal.png')).headers['content-type'], 'image/jpeg');
   assert.equal((await c.req('GET', '/shared/logo-mark.png')).headers['content-type'], 'image/webp');
+});
+
+test('#40: the built-in logo is the Dental Office Suite logo (brand/suite), not TDC\'s', () => {
+  const size = (f) => { const b = fs.readFileSync(path.join(__dirname, '..', 'public', 'shared', f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  assert.deepEqual(size('logo-horizontal.png'), [763, 160]);
+  assert.deepEqual(size('logo-horizontal-dark.png'), [763, 160]);
+  assert.deepEqual(size('logo-stacked.png'), [763, 160], 'the login page uses the wide suite logo');
+  assert.deepEqual(size('logo-mark.png'), [512, 512]);
+  for (const [f, n] of [['icon-64.png', 64], ['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]]) assert.deepEqual(size(f), [n, n], f);
 });
