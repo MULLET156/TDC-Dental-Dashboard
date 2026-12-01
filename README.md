@@ -1,3 +1,5 @@
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MULLET156/TDC-Office-Plan/main/brand/suite/logo-horizontal-dark.svg"><img src="https://raw.githubusercontent.com/MULLET156/TDC-Office-Plan/main/brand/suite/logo-horizontal.svg" alt="Dental Office Suite" height="56"></picture></p>
+
 # TDC Dental Dashboard
 
 The **front door** of Toledo Dental Care's office website. Staff open one link, log in once, and see one site: a home page with tiles from each module, a shared header, and the modules themselves (Daysheet, Treatment Finder, Voice Charting, Practice Numbers) behind it. It also links to the Lab Tracker, Supply Room and Maintenance Tracker.
