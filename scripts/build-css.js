@@ -40,6 +40,7 @@ const ACCENTS = {
   finder:      ['#6A3FC4', '#EFE8FC', '#9A7DD7', '#2F3449', '#AC94DE'],
   voice:       ['#A02A72', '#F9E3F0', '#D664AA', '#3A3041', '#DD80B9'],
   numbers:     ['#7A4E1C', '#F5E9DA', '#C17B2C', '#36342A', '#D48F42'],
+  insurance:   ['#5B2A6E', '#F0E7F3', '#A97BC0', '#362F45', '#C29BD5'], // aubergine, DESIGN.md §2 (#46)
 };
 
 // Header button kinds (DESIGN.md §2): colour, soft, text. "new" uses the accent.

@@ -75,6 +75,7 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
 [data-module="finder"] { --tdc-accent: #6A3FC4; --tdc-accent-soft: #EFE8FC; --tdc-accent-ink: #6A3FC4; }
 [data-module="voice"] { --tdc-accent: #A02A72; --tdc-accent-soft: #F9E3F0; --tdc-accent-ink: #A02A72; }
 [data-module="numbers"] { --tdc-accent: #7A4E1C; --tdc-accent-soft: #F5E9DA; --tdc-accent-ink: #7A4E1C; }
+[data-module="insurance"] { --tdc-accent: #5B2A6E; --tdc-accent-soft: #F0E7F3; --tdc-accent-ink: #5B2A6E; }
 
 /* ---------- Dark mode (DESIGN.md §6): device setting, or the theme button ---------- */
 @media (prefers-color-scheme: dark) {
@@ -118,6 +119,7 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
   :root:not([data-theme="light"]) [data-module="finder"] { --tdc-accent: #9A7DD7; --tdc-accent-soft: #2F3449; --tdc-accent-ink: #AC94DE; }
   :root:not([data-theme="light"]) [data-module="voice"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
   :root:not([data-theme="light"]) [data-module="numbers"] { --tdc-accent: #C17B2C; --tdc-accent-soft: #36342A; --tdc-accent-ink: #D48F42; }
+  :root:not([data-theme="light"]) [data-module="insurance"] { --tdc-accent: #A97BC0; --tdc-accent-soft: #362F45; --tdc-accent-ink: #C29BD5; }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -159,6 +161,7 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
 :root[data-theme="dark"] [data-module="finder"] { --tdc-accent: #9A7DD7; --tdc-accent-soft: #2F3449; --tdc-accent-ink: #AC94DE; }
 :root[data-theme="dark"] [data-module="voice"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
 :root[data-theme="dark"] [data-module="numbers"] { --tdc-accent: #C17B2C; --tdc-accent-soft: #36342A; --tdc-accent-ink: #D48F42; }
+:root[data-theme="dark"] [data-module="insurance"] { --tdc-accent: #A97BC0; --tdc-accent-soft: #362F45; --tdc-accent-ink: #C29BD5; }
 
 /* ---------- Status colours as local variables ----------
    Any element with data-status gets --s (stripe/fill), --s-soft (background),
