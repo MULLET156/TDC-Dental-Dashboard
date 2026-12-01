@@ -14,7 +14,7 @@ const { parseEnv } = require('../lib/env');
 const { signedHeaders } = require('../lib/sign');
 
 const ROLES = ['owner', 'admin', 'doctor', 'hygienist', 'assistant', 'front'];
-const ICONS = ['calendar', 'search', 'mic', 'chart', 'flask', 'box', 'wrench', 'home', 'settings'];
+const ICONS = ['calendar', 'search', 'mic', 'chart', 'flask', 'box', 'wrench', 'home', 'settings', 'shield'];
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => /^https?:\/\//.test(a)) || '').replace(/\/+$/, '');
