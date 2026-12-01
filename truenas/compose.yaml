@@ -13,7 +13,6 @@ services:
     user: "568:568" # TrueNAS's "apps" user; it must own the tdc-office dataset
     environment:
       TZ: America/Los_Angeles
-      TDC_STAGE: "live"
       PORT: "3443" # TrueNAS's own web page uses 80 and 443
       HOST: "0.0.0.0"
       OFFICE_CERT: "on" # the office's own certificate until Let's Encrypt (docs/truenas.md)

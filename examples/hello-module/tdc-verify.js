@@ -83,4 +83,31 @@ function officeFromHeaders(req) {
   return out;
 }
 
-module.exports = { verifyTdcRequest, tdcSignature, hasRole, officeFromHeaders, MAX_SKEW_MS };
+// CONTRACT §1 demo/real check. Which Open Dental is the gateway connected to?
+// → 'demo' | 'real' | 'not-set', or null when the gateway doesn't answer.
+// Reads "opendental" from GATEWAY_URL/health; during the switch-over an older
+// gateway's "stage" ("design" = demo, "live" = real) or "fake" counts too.
+async function gatewayDatabase(gatewayUrl, { timeoutMs = 5000 } = {}) {
+  try {
+    const res = await fetch(new URL('/health', gatewayUrl), { signal: AbortSignal.timeout(timeoutMs) });
+    const h = await res.json();
+    if (['demo', 'real', 'not-set'].includes(h.opendental)) return h.opendental;
+    if (h.stage === 'design' || h.fake === true) return 'demo';
+    if (h.stage === 'live' || h.fake === false) return 'real';
+    return null;
+  } catch { return null; }
+}
+
+// With TDC_DEMO_ONLY=on (laptops, tests, CI), a module serves patient pages
+// only while this says true. Check at startup and every 5 minutes; when it's
+// false, show a clear message instead of patient pages and clear any cache.
+// TDC_STAGE=design still means TDC_DEMO_ONLY=on during the switch-over.
+function demoOnly(env = process.env) {
+  return String(env.TDC_DEMO_ONLY || '').toLowerCase() === 'on' || env.TDC_STAGE === 'design';
+}
+async function patientPagesAllowed(gatewayUrl, env = process.env) {
+  if (!demoOnly(env)) return true;
+  return (await gatewayDatabase(gatewayUrl)) === 'demo';
+}
+
+module.exports = { verifyTdcRequest, tdcSignature, hasRole, officeFromHeaders, gatewayDatabase, demoOnly, patientPagesAllowed, MAX_SKEW_MS };

@@ -50,7 +50,7 @@ test('gateway status and the Test button', async (t) => {
   fs.writeFileSync(path.join(ctx.modulesDir, 'gateway', 'status.json'), JSON.stringify({ opendental: 'ok', testedAt: '2026-11-30T05:00:00Z', stage: 'live', version: '0.18.0', extra: 'ignored' }));
   const page = await ctx.req('GET', '/settings/connections', { cookie });
   assert.match(page.text, /Connected/);
-  assert.match(page.text, /Gateway v0\.18\.0, live stage/);
+  assert.match(page.text, /Gateway v0\.18\.0\./);
   await ctx.post('/settings/connections/test', {}, { cookie });
   assert.ok(fs.existsSync(inbox(ctx, 'test-now')));
 });
@@ -116,4 +116,40 @@ test('Open Dental address (#70): password again, shown back, merged with pending
   assert.equal(fs.existsSync(inbox(ctx, 'opendental.env')), false);
   await ctx.post('/settings/connections/od-address', { odAddress: 'https://api.example.com/api/v1', password: OWNER.password }, { cookie });
   assert.equal(parse(fs.readFileSync(inbox(ctx, 'opendental.env'), 'utf8')).get('OD_BASE_URL'), 'https://api.example.com/api/v1');
+});
+
+test('demo Open Dental: "Demo database" on Connections and Status, and the Demo data flag for the header (CONTRACT §1, §6)', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  const status = (o) => {
+    fs.mkdirSync(path.join(ctx.modulesDir, 'gateway'), { recursive: true });
+    fs.writeFileSync(path.join(ctx.modulesDir, 'gateway', 'status.json'), JSON.stringify(o));
+  };
+  // No gateway status: no badge.
+  assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, false);
+  status({ opendental: 'demo', version: '0.25.0' });
+  assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, true);
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Demo database/);
+  assert.match((await ctx.req('GET', '/settings/status', { cookie })).text, /Demo database/);
+  assert.match((await ctx.req('GET', '/settings', { cookie })).text, /Demo database connected/);
+  // An older gateway during the switch-over: "stage": "design" is demo too.
+  status({ opendental: 'ok', stage: 'design' });
+  assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, true);
+  // The real Open Dental: no badge.
+  status({ opendental: 'ok', stage: 'live' });
+  assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, false);
+  // Without the shared folder (a laptop): never a badge from the Dashboard.
+  const lap = await startAll({ hello: false });
+  t.after(() => lap.close());
+  const c2 = await setupOwner(lap);
+  assert.equal((await lap.req('GET', '/api/nav', { cookie: c2 })).json.demo, false);
+});
+
+test('shell.js draws the Demo data badge only when /api/nav says demo', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'shared', 'shell.js'), 'utf8');
+  assert.match(src, /nav && nav\.demo/);
+  assert.match(src, /tdc-badge-warn tdc-demo-badge/);
+  assert.match(src, /tdc-title-row/, 'beside the title, so an ellipsis never hides it');
+  assert.match(src, /text: 'Demo data'/);
 });

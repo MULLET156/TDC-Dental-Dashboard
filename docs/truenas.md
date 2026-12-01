@@ -11,7 +11,7 @@ Office browsers ──► Dashboard  https://<NAS address>:3443   ◄── Clou
 ```
 
 - **Port 3443.** TrueNAS's own web page uses 80 and 443, and 3443 isn't used by TrueNAS, the gateway (8787), the modules (3101–3104) or the common TrueNAS apps. To change it, change `PORT` in the app's YAML.
-- The Dashboard **never talks to Open Dental** and needs no gateway key. Its `/health` says `"stage":"live"`.
+- The Dashboard **never talks to Open Dental** and needs no gateway key. Its `/health` says `"ok":true` and its version.
 - It's the **only** part staff browsers reach. The modules and the gateway listen only on the NAS itself (`127.0.0.1`).
 - **HTTPS** uses the office's own certificate for now (step 4): each PC, tablet and phone trusts it once. When toledodentalcare.com's DNS is at Cloudflare, it switches to a free Let's Encrypt certificate and that step goes away ([CERTIFICATE.md](CERTIFICATE.md)).
 
@@ -51,7 +51,6 @@ services:
     user: "568:568"
     environment:
       TZ: America/Los_Angeles
-      TDC_STAGE: "live"
       PORT: "3443"
       HOST: "0.0.0.0"
       OFFICE_CERT: "on"
@@ -63,7 +62,7 @@ services:
       - /mnt/<pool>/tdc-office/module-settings:/module-settings
 ```
 
-Click **Save**. When the app shows **Running**, open its logs. You should see `starting Dashboard v…`, `office-certificate` and `TDC Dashboard … (live stage) is running: https://this server's address:3443/`.
+Click **Save**. When the app shows **Running**, open its logs. You should see `starting Dashboard v…`, `office-certificate` and `TDC Dashboard … is running: https://this server's address:3443/`.
 
 If TrueNAS says it can't download the image, the package on GitHub isn't public yet: **github.com/MULLET156?tab=packages → tdc-dental-dashboard → Package settings → Change visibility → Public**.
 
@@ -77,7 +76,7 @@ In **System → Shell**:
 curl -k https://127.0.0.1:3443/health
 ```
 
-You should see `"ok":true` and `"stage":"live"`. (`-k` skips the certificate check, which is fine on the NAS itself.)
+You should see `"ok":true` and the version. (`-k` skips the certificate check, which is fine on the NAS itself.)
 
 ## 4. Trust the office certificate on each device
 

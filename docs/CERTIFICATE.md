@@ -1,6 +1,6 @@
-# The office HTTPS certificate (live stage)
+# The office HTTPS certificate (Let's Encrypt)
 
-**When:** only when the Dashboard moves to the office server (the live stage). Until the steps below are done, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4).
+**When:** whenever the office wants a certificate every browser trusts without installing anything. Until the steps below are done, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4).
 
 **Why:** browsers only allow the microphone (for Voice Charting) on a secure `https://` page with a certificate they trust. We use a free certificate from **Let's Encrypt** for a name like `office.toledodentalcare.com`. Staff devices need nothing installed: they open the link and log in.
 
@@ -11,7 +11,7 @@ To make that renewal hands-free, we use a small free service called **acme-dns**
 > **Ryan's choice (2026-11-17): move the domain's DNS to Cloudflare** (free plan, DNS only) **before going live.** The Dashboard will then get and renew its certificate through Cloudflare's DNS API, so we don't rely on the public acme-dns service. Notes:
 > - **DNS only.** The website, email and other hosting stay where they are. All existing GoDaddy DNS records get re-created at Cloudflare first; nothing should change for visitors.
 > - **Outside use (updated 2026-11-27, PLAN.md):** later, a Cloudflare Tunnel to the Dashboard only, behind Cloudflare Access ([truenas.md](truenas.md)). Keep in mind that pages then pass through Cloudflare, which signs a HIPAA BAA only on its Enterprise plan; check that before patient pages are used from outside. The certificate below is for office browsers either way.
-> - **To do before the live stage:** add a Cloudflare DNS provider to the Dashboard's certificate helper (`lib/acme.js`, with a Cloudflare API token limited to editing this one zone's DNS, kept in `data/`, never in the repo), then update the steps below. Until then, the acme-dns steps below still work.
+> - **To do before switching:** add a Cloudflare DNS provider to the Dashboard's certificate helper (`lib/acme.js`, with a Cloudflare API token limited to editing this one zone's DNS, kept in `data/`, never in the repo), then update the steps below. Until then, the acme-dns steps below still work.
 ---
 
 ## What you need
@@ -46,7 +46,6 @@ This address only works inside the office. From outside, the name leads nowhere 
 On the server, open the Dashboard folder and edit `.env` (Notepad is fine). Set:
 
 ```
-TDC_STAGE=live
 ACME_DOMAIN=office.toledodentalcare.com
 ACME_EMAIL=your email (Let's Encrypt only uses it to warn about problems)
 ```

@@ -97,11 +97,13 @@ test('office names: the NAS addresses, not Docker bridges or loopback interfaces
   assert.deepEqual(names, ['office.tdc.local', '10.0.0.9', '192.168.1.20', 'truenas', 'truenas.local', 'localhost', '127.0.0.1']);
 });
 
-test('/office-ca.crt downloads the CA (no login) only when OFFICE_CERT is on; /health says the stage', async (t) => {
+test('/office-ca.crt downloads the CA (no login) only when OFFICE_CERT is on; /health has no stage any more', async (t) => {
   const ctx = await startAll({ hello: false });
   t.after(() => ctx.close());
   assert.equal((await ctx.req('GET', '/office-ca.crt')).status === 200, false);
-  assert.equal((await ctx.req('GET', '/health')).json.stage, 'design');
+  const h = (await ctx.req('GET', '/health')).json;
+  assert.equal(h.ok, true);
+  assert.ok(!('stage' in h), 'TDC_STAGE is retired (CONTRACT §1)');
 });
 
 // ---------- server.js on the NAS (config folder, office HTTPS, --check) ----------
@@ -117,7 +119,7 @@ test('server.js with a config folder: office HTTPS that verifies against the off
   const ca = fs.readFileSync(caFile);
   const health = await waitFor(() => httpsGet(port, '/health', ca));
   assert.equal(health.status, 200, 'the NAS certificate is trusted through the office CA');
-  assert.equal(JSON.parse(health.body).stage, 'live');
+  assert.equal(JSON.parse(health.body).ok, true);
   const dl = await httpsGet(port, '/office-ca.crt', ca);
   assert.equal(dl.status, 200);
   assert.match(dl.headers['content-disposition'], /TDC-Office-CA\.crt/);

@@ -11,7 +11,7 @@ const FAKE_GATEWAY_KEY = 'gk_test_' + 'a1'.repeat(20);
 const envOf = (ctx, id) => parse(fs.readFileSync(path.join(ctx.modulesDir, id, 'module.env'), 'utf8'));
 const enabled = (ctx) => JSON.parse(fs.readFileSync(path.join(ctx.modulesDir, 'enabled.json'), 'utf8'));
 
-test('adding a known module in the live stage: address filled in, secret written, never shown', async (t) => {
+test('adding a known module: address filled in, secret written, never shown', async (t) => {
   const ctx = await startAll({ hello: false, shared: true, stage: 'live' });
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);

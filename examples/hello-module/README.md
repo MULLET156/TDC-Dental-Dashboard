@@ -42,7 +42,7 @@ It reads `MODULE_SECRET` from that file (never prints it), then checks `/health`
 ## Things the contract implies that are easy to miss
 
 - **The signature key is the `MODULE_SECRET` text itself** (the 64-character hex string, as written in `.env`), not the decoded bytes. `pathAndQuery` is `req.url` exactly as your module receives it (prefix already removed, query string included).
-- **Unsigned means 401, everything except `GET /health`.** In the design stage your module is on the internet.
+- **Unsigned means 401, everything except `GET /health`.** Never trust a request just because it comes from the same machine.
 - **No inline scripts or `onclick=`.** The Dashboard sends a Content-Security-Policy with `script-src 'self'` on every page, including yours. Put scripts in `.js` files and load them with `<script src="${base}/static/x.js" defer>`. Inline `style=""` is fine.
 - **Links:** build them from the `X-TDC-Base` header (e.g. `/m/daysheet/unscheduled`) or use relative links. Redirects to `/something` are rewritten to `/m/<id>/something` for you.
 - **Cookies:** the browser's cookies never reach your module, and `Set-Cookie` from your module is dropped. Keep per-user state on the server, keyed by `X-TDC-User`.
@@ -51,4 +51,4 @@ It reads `MODULE_SECRET` from that file (never prints it), then checks `/health`
 - **Uploads** (audio) go through as the raw request body, up to 25 MB, with `Content-Type` kept. Over 25 MB gets `413`.
 - **Who's asking:** `X-TDC-Name` may be percent-encoded if it has accents (`José`); `tdc-verify.js` decodes it. The manifest is requested as user `dashboard`, role `system`. Tiles are requested as the logged-in staff member, so they can be personal (cache per user if needed) and should check roles like a page.
 - **Check roles yourself** on every page and action (§3). The Dashboard also hides your module from users whose role isn't in `manifest.roles`.
-- **Design stage:** a module that reads Open Dental must check that `GATEWAY_URL/health` reports `"fake": true` at startup and refuse to start otherwise (PLAN.md, "Two stages"). Hello has no gateway, so it skips this.
+- **Demo or real Open Dental (CONTRACT §1):** with `TDC_DEMO_ONLY=on` (laptops, tests, CI), a module that reads Open Dental checks `GATEWAY_URL/health` at startup and every 5 minutes, and shows patient pages only while it says `"opendental": "demo"`. `tdc-verify.js` has `patientPagesAllowed(GATEWAY_URL)` for this (it also understands an older gateway's `stage`/`fake`). In the office `TDC_DEMO_ONLY` is unset and the module works with either. Don't draw your own demo badge: the shared header shows **Demo data** on every page (§6). Hello has no gateway, so it only shows the setting.

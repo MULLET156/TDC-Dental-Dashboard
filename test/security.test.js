@@ -93,7 +93,7 @@ test('there is always at least one owner; you cannot delete or turn off yourself
   assert.deepEqual(ctx.app.users.get(OWNER.username).roles, ['doctor']);
 });
 
-test('module settings: design stage requires https for internet addresses; new secret is shown once', async (t) => {
+test('module settings: internet addresses need https, office ones may use http; new secret is shown once', async (t) => {
   const ctx = await startAll({ hello: false });
   t.after(() => ctx.close());
   const owner = await setupOwner(ctx);
@@ -164,4 +164,13 @@ test('trusting a proxy (Hostinger): https detected, Origin checked against https
   } finally {
     app.close(); server.close(); fs.rmSync(dataDir, { recursive: true, force: true });
   }
+});
+
+test('module addresses: http only for this server and the office network', () => {
+  const { checkUrl } = require('../lib/config');
+  const ok = (u) => checkUrl(u, { originOnly: true });
+  for (const u of ['http://127.0.0.1:3101', 'http://localhost:3101', 'http://192.168.1.20:3101', 'http://10.0.0.5', 'http://172.20.1.1', 'http://truenas.local:3101', 'http://nas:3101', 'https://daysheet.example.com']) assert.ok(ok(u), u);
+  for (const u of ['http://daysheet.example.com', 'http://8.8.8.8', 'http://172.32.0.1']) assert.throws(() => ok(u), /must use https/, u);
+  // Other-app links (Settings → Other apps) keep allowing http, as before.
+  assert.ok(checkUrl('http://lab.example.com', { anyHttp: true }));
 });

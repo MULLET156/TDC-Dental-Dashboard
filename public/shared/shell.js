@@ -262,6 +262,17 @@
     if (!parts.title.textContent) parts.title.textContent = 'Dental Dashboard';
     document.title = document.title || parts.title.textContent;
 
+    // CONTRACT §6: a Demo data badge on every page while the gateway is
+    // connected to the shared demo Open Dental. Modules don't draw their own.
+    if (nav && nav.demo && !document.querySelector('.tdc-demo-badge')) {
+      // Beside the title, not inside it, so a long title's ellipsis never hides it.
+      var badge = el('span', { 'class': 'tdc-badge-warn tdc-demo-badge', role: 'status', title: 'This is the demo Open Dental with invented patients, not the practice\'s real data.', text: 'Demo data' });
+      var titleRow = el('div', { 'class': 'tdc-title-row' });
+      parts.title.parentNode.insertBefore(titleRow, parts.title);
+      titleRow.appendChild(parts.title);
+      titleRow.appendChild(badge);
+    }
+
     // Row 1: Apps, user, theme, Lock, Log out
     var row1 = parts.row1;
     var appsWrap = el('div', { 'class': 'tdc-pop' });
