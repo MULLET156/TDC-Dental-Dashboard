@@ -447,3 +447,8 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 @media (max-width: 640px) {
   .tdc-logo-row { grid-template-columns: 1fr; }
 }
+
+/* Office certificate QR code (wizard HTTPS step, Settings → Status). Always black on white, also in dark mode, so cameras read it. */
+.tdc-qr-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.tdc-qr-box { flex: none; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--tdc-line); line-height: 0; }
+.tdc-qr { display: block; width: 200px; height: 200px; }
