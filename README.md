@@ -224,3 +224,7 @@ node scripts\check-module.js http://127.0.0.1:3101 --env C:\path\to\your-module\
 | `docs/` | Certificate guide and the step-by-step TrueNAS guide (any Docker host: "Run it with Docker") |
 | `test/` | Automatic tests (fake data only) |
 | `data/`, `certs/`, `.env` | Your accounts, certificates and settings. Never uploaded to GitHub |
+
+## License
+
+Copyright © 2026 Ryan A. Millet. **All rights reserved.** The code is public so it can be read, but it may not be copied, changed, sold or used without written permission. See [LICENSE](LICENSE).
