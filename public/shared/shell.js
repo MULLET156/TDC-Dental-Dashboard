@@ -167,7 +167,7 @@
     var header = el('header', { 'class': 'tdc-header' });
     var row = el('div', { 'class': 'tdc-header-in' });
 
-    var practice = 'Toledo Dental Care'; // replaced by the practice's name once /api/nav answers
+    var practice = 'Dental Office Suite'; // replaced by the practice's name once /api/nav answers
     var brand = el('a', { 'class': 'tdc-brand', href: '/', 'aria-label': practice + ' — Home' }, [
       logoImg('tdc-logo-full', '/shared/logo-horizontal.png', '/shared/logo-horizontal-dark.png', practice),
       logoImg('tdc-logo-mark', '/shared/logo-mark.png', '/shared/logo-mark-dark.png', practice)

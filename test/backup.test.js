@@ -101,7 +101,7 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
 
   const r = await a.post('/settings/backup/make', { passphrase: PASS, passphrase2: PASS, password: OWNER.password }, { cookie });
   assert.equal(r.status, 200);
-  assert.match(r.headers['content-disposition'], /attachment; filename="tdc-office-backup-example-dental-\d{4}-\d{2}-\d{2}\.tdcbak"/);
+  assert.match(r.headers['content-disposition'], /attachment; filename="office-backup-example-dental-\d{4}-\d{2}-\d{2}\.tdcbak"/);
   const fileText = r.text;
   const file = JSON.parse(fileText);
   assert.deepEqual(file.parts.map((p) => p.id), ['dashboard', 'modules', 'gateway']);
@@ -166,7 +166,7 @@ test('no file when the gateway doesn\'t answer; a newer backup is refused; owner
   t.after(() => fresh.close());
   const newer = JSON.stringify({ format: 'tdc-office-backup', formatVersion: 1, versions: { dashboard: '99.0.0' }, kdf: { name: 'scrypt', N: 1024, r: 8, p: 1, salt: Buffer.alloc(16).toString('base64') }, parts: [{ id: 'dashboard' }] });
   assert.match((await restorePost(fresh, { code: SETUP_CODE, passphrase: PASS }, newer)).text, /newer than this one/);
-  assert.match((await restorePost(fresh, { code: SETUP_CODE, passphrase: PASS }, 'not a backup')).text, /isn.+t a TDC Office backup file/);
+  assert.match((await restorePost(fresh, { code: SETUP_CODE, passphrase: PASS }, 'not a backup')).text, /isn.+t a settings backup file/);
 });
 
 test('a Dashboard without a gateway backs up its own part; the reminder shows when it\'s due', async (t) => {
@@ -174,15 +174,31 @@ test('a Dashboard without a gateway backs up its own part; the reminder shows wh
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
   assert.match((await ctx.req('GET', '/settings/backup', { cookie })).text, /No settings backup yet/);
+  // #40: owners and admins see it on the home page too; other staff don't.
+  assert.match((await ctx.req('GET', '/', { cookie })).text, /data-status="warn"[^>]*data-backup-warn[\s\S]*There is no settings backup yet/);
+  await addUser(ctx, cookie, { username: 'hyg1', roles: ['hygienist'] });
+  const hyg = (await login(ctx, 'hyg1', 'staff-password-1')).cookie;
+  assert.ok(!/data-backup-warn/.test((await ctx.req('GET', '/', { cookie: hyg })).text));
+  ctx.clock.t += 1000; // the test clock stands still; the backup comes after that staff change
   const r = await ctx.post('/settings/backup/make', { passphrase: PASS, passphrase2: PASS, password: OWNER.password }, { cookie });
   assert.equal(r.status, 200);
   assert.deepEqual(JSON.parse(r.text).parts.map((p) => p.id), ['dashboard']);
   assert.match((await ctx.req('GET', '/settings/backup', { cookie })).text, /Up to date/);
+  assert.match((await ctx.req('GET', '/settings/backup', { cookie })).text, /Last backup: <strong>today<\/strong>/);
+  assert.ok(!/data-backup-warn/.test((await ctx.req('GET', '/', { cookie })).text), 'no warning right after a backup');
   await addUser(ctx, cookie, { username: 'front1', roles: ['front'] });
   assert.match((await ctx.req('GET', '/settings/backup', { cookie })).text, /changed since the last settings backup/);
-  ctx.clock.t += 31 * 86400000;
-  const later = (await login(ctx, OWNER.username, OWNER.password)).cookie; // 31 days later: a new login
-  assert.match((await ctx.req('GET', '/settings/backup', { cookie: later })).text, /over 30 days old/);
+  ctx.clock.t += 7 * 86400000;
+  let later = (await login(ctx, OWNER.username, OWNER.password)).cookie; // 7 days later: not yet
+  assert.ok(!/data-backup-warn/.test((await ctx.req('GET', '/', { cookie: later })).text), '7 days is still fine');
+  ctx.clock.t += 1 * 86400000;
+  later = (await login(ctx, OWNER.username, OWNER.password)).cookie; // 8 days: warn
+  assert.match((await ctx.req('GET', '/settings/backup', { cookie: later })).text, /The last settings backup was 8 days ago/);
+  assert.match((await ctx.req('GET', '/', { cookie: later })).text, /The last settings backup was 8 days ago[\s\S]*Make a backup/);
+  // Only the date is kept: no file, no passphrase.
+  const cfg = fs.readFileSync(path.join(ctx.dataDir, 'config.json'), 'utf8');
+  assert.ok(!cfg.includes(PASS));
+  assert.deepEqual(Object.keys(JSON.parse(cfg).lastBackup).sort(), ['at', 'by']);
 });
 
 test('#77 after #140: the file says which Open Dental it was made on; a restore on the other kind says so', async (t) => {
