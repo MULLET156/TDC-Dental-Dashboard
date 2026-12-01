@@ -85,6 +85,7 @@ Do this once per PC, tablet and phone. Until you do, the browser shows a "Your c
 On the device, open `https://<NAS address>:3443/office-ca.crt`. The first time, the browser warns: click **Advanced → Continue** (Chrome/Edge) or **Show Details → visit this website** (Safari). The file **TDC-Office-CA.crt** downloads. It's a public certificate, with no password or key in it.
 
 - **Windows PC** (Chrome and Edge): double-click the file → **Install Certificate** → **Local Machine** → **Place all certificates in the following store** → **Browse** → **Trusted Root Certification Authorities** → **Next → Finish**. Or, in **Terminal (Admin)** in the Downloads folder: `certutil -addstore -f Root TDC-Office-CA.crt`.
+- **Easiest for iPads and phones:** open **Settings → Status** (or the setup wizard's HTTPS step) on a computer, using the office address, and point the iPad's camera at the QR code there. It opens the link below.
 - **iPhone / iPad:** open the link in **Safari** → **Allow**. Then **Settings → General → VPN & Device Management → TDC Office local CA → Install**. Then **Settings → General → About → Certificate Trust Settings** → turn on **TDC Office local CA**.
 - **Android:** **Settings → Security (or Security & privacy) → More security settings → Encryption & credentials → Install a certificate → CA certificate** → **Install anyway** → pick the file.
 - **Mac:** double-click the file → **Keychain Access** puts it in **login**. Double-click **TDC Office local CA** → **Trust → When using this certificate: Always Trust**.
