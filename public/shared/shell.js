@@ -22,6 +22,7 @@
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+    beaker: '<path d="M9 3h6M10 3v6.2L4.8 18.6A1.6 1.6 0 0 0 6.2 21h11.6a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     flask: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>',
     tooth: '<path d="M7 3.5c-2.4 0-4 2-4 4.6 0 2.3 1 3.6 1.6 5.5.7 2.4.8 7.4 2.6 7.4 1.6 0 1.5-4.6 2.2-6 .4-.8 1-1.1 1.6-1.1s1.2.3 1.6 1.1c.7 1.4.6 6 2.2 6 1.8 0 1.9-5 2.6-7.4.6-1.9 1.6-3.2 1.6-5.5 0-2.6-1.6-4.6-4-4.6-1.8 0-2.6 1-4 1s-2.2-1-4-1z"/>',
@@ -266,7 +267,10 @@
     // connected to the shared demo Open Dental. Modules don't draw their own.
     if (nav && nav.demo && !document.querySelector('.tdc-demo-badge')) {
       // Beside the title, not inside it, so a long title's ellipsis never hides it.
-      var badge = el('span', { 'class': 'tdc-badge-warn tdc-demo-badge', role: 'status', title: 'This is the demo Open Dental with invented patients, not the practice\'s real data.', text: 'Demo data' });
+      // DESIGN.md §5 "Demo data badge" (#146): a button, so the explanation works on iPads and phones.
+      var badge = el('button', { type: 'button', 'class': 'tdc-demo-badge tdc-compact', 'aria-label': 'Demo data: invented patients. Tap for details' });
+      badge.innerHTML = icon('beaker') + '<span>Demo data</span>';
+      badge.addEventListener('click', function () { toast('Demo Open Dental: invented patients. Nothing here reaches a real chart.'); });
       var titleRow = el('div', { 'class': 'tdc-title-row' });
       parts.title.parentNode.insertBefore(titleRow, parts.title);
       titleRow.appendChild(parts.title);

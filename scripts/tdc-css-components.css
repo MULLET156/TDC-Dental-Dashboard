@@ -447,8 +447,3 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 @media (max-width: 640px) {
   .tdc-logo-row { grid-template-columns: 1fr; }
 }
-
-/* Demo data badge next to the page title (CONTRACT §6), the standard amber badge. */
-.tdc-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tdc-title-row .tdc-appname-title { min-width: 0; }
-.tdc-demo-badge { flex: none; font-family: var(--tdc-font); letter-spacing: 0; }
