@@ -56,7 +56,7 @@ test('Test Claude on Connections: result and reason kept and shown, Things need 
   const adm = (await login(ctx, 'adm', 'staff-password-1')).cookie;
   await ctx.post('/settings/connections/test-claude', {}, { cookie: adm });
   const page = (await ctx.req('GET', '/settings/connections', { cookie })).text;
-  assert.match(page, /<span class="tdc-badge-alert">Last test failed<\/span>/);
+  assert.match(page, /<span class="tdc-sbadge" data-status="alert">Last test failed<\/span>/);
   assert.match(page, /credit balance is too low/);
   assert.match(page, /console\.anthropic\.com → Billing/);
   assert.ok(!page.includes(FAKE_AI));
@@ -75,10 +75,17 @@ test('one password for Replace or Remove the Claude key (#52)', async (t) => {
   await ctx.post('/settings/modules/add', { id: 'voice' }, { cookie });
   await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password, do: 'save' }, { cookie });
   const page = (await ctx.req('GET', '/settings/connections', { cookie })).text;
-  const form = page.slice(page.indexOf('action="/settings/connections/anthropic"'), page.indexOf('</form>', page.indexOf('action="/settings/connections/anthropic"')));
-  assert.equal((form.match(/name="password"/g) || []).length, 1, 'one password field');
-  assert.match(form, /value="save">Replace key</);
-  assert.match(form, /value="remove" formnovalidate>Remove key</);
+  // DESIGN.md §5: each change is one .tdc-dialog asking the password once.
+  for (const [dlg, act] of [['dlg-claude', 'save'], ['dlg-claude-rm', 'remove']]) {
+    const at = page.indexOf(`id="${dlg}"`);
+    assert.ok(at > 0, dlg);
+    const box = page.slice(at, page.indexOf('</form>', at));
+    assert.ok(page.includes(`class="tdc-dialog tdc-askpw" id="${dlg}" popover`), 'a popover dialog');
+    assert.equal((box.match(/name="password"/g) || []).length, 1, 'one password field');
+    assert.match(box, new RegExp(`name="do" value="${act}"`));
+  }
+  assert.match(page, /popovertarget="dlg-claude">Replace key</);
+  assert.match(page, /popovertarget="dlg-claude-rm">Remove key</);
   // Wrong password: nothing removed.
   await ctx.post('/settings/connections/anthropic', { password: 'wrong-one', do: 'remove' }, { cookie });
   assert.match(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8'), /ANTHROPIC_API_KEY/);
@@ -123,17 +130,17 @@ test('Settings home: tiles in four groups with a badge each, Things need you, no
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
   const home = (await ctx.req('GET', '/settings', { cookie })).text;
-  for (const g of ['Practice', 'Connections', 'Modules', 'System']) assert.match(home, new RegExp(`<h3 class="tdc-set-group-title"[^>]*>${g}</h3>`));
+  for (const g of ['Practice', 'Connections', 'Modules', 'System']) assert.match(home, new RegExp(`<h3 class="tdc-gh" data-nofold[^>]*><span>${g}</span></h3>`));
   for (const id of ['office', 'staff', 'providers', 'sessions', 'opendental', 'claude', 'links', 'modules', 'tiles', 'status', 'updates', 'backup', 'history', 'wizard']) {
-    assert.match(home, new RegExp(`data-tile="${id}">[\\s\\S]*?<span class="tdc-set-tile-badge"><span class="tdc-badge`), id);
+    assert.match(home, new RegExp(`class="tdc-settile"[^>]*data-tile="${id}">[\\s\\S]*?<span class="tdc-sbadge" data-status="(ok|info|new|warn|alert)">`), id);
   }
   assert.ok(!/tdc-settings-tabs/.test(home), 'no pill row');
-  assert.match(home, /data-tile="updates"><span class="tdc-set-tile-head"><span data-icon="refresh">/, 'Updates has its own icon, not a chevron');
-  assert.match(home, /data-tile="links">[\s\S]*?<span class="tdc-badge">Not set<\/span>/, 'Other apps: Not set, not "0 of 0"');
-  assert.match(home, /data-tile="backup">[\s\S]*?<span class="tdc-badge-warn">None yet<\/span>/);
-  assert.match(home, /data-tile="status">[\s\S]*?tdc-badge/);
+  assert.match(home, /data-tile="updates"><span class="tdc-settile-head"><span data-icon="refresh">/, 'Updates has its own icon, not a chevron');
+  assert.match(home, /data-tile="links">[\s\S]*?<span class="tdc-sbadge" data-status="new">Not set<\/span>/, 'Other apps: Not set, not "0 of 0"');
+  assert.match(home, /data-tile="backup">[\s\S]*?<span class="tdc-sbadge" data-status="(warn|new)">None yet<\/span>/);
+  assert.match(home, /data-tile="status">[\s\S]*?tdc-sbadge/);
   assert.match(home, /data-tile="updates">[\s\S]*?Nightly · automatic/);
-  assert.match(home, /tdc-callout tdc-needs" data-status="warn"[\s\S]*?No settings backup yet/);
+  assert.match(home, /class="tdc-needs" data-status="warn" role="status">[\s\S]*?No settings backup yet/);
   // Sub-pages: "‹ Settings" back to the tiles, no pills.
   const sub = (await ctx.req('GET', '/settings/office', { cookie })).text;
   assert.match(sub, /<a class="tdc-back" href="\/settings">‹ Settings<\/a>/);

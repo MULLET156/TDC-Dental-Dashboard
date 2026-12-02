@@ -26,7 +26,7 @@ test('use the demo: the address alone, no keys, replacing anything waiting', asy
   // Real keys still waiting in the drop box…
   await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
   assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), FAKE_DEV);
-  assert.match(await page(ctx, cookie), /Use the demo database/);
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo">/);
 
   // …password needed…
   await ctx.post('/settings/connections/use-demo', { password: 'wrong-one' }, { cookie });
@@ -130,4 +130,21 @@ test('wizard: "Use the demo database" or "Connect to my Open Dental"', async (t)
   const d = readDrop(ctx);
   assert.equal(d.get('OD_BASE_URL'), REAL);
   assert.equal(d.get('OD_CUSTOMER_KEY'), FAKE_CUST);
+});
+
+test('"Which Open Dental?" radio cards switch both ways from one dialog (DESIGN.md §5, #52)', async (t) => {
+  const ctx = await startAll({ hello: false, shared: true });
+  t.after(() => ctx.close());
+  const cookie = await setupOwner(ctx);
+  await ctx.post('/settings/connections/which', { db: 'demo', password: 'wrong-one' }, { cookie });
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="real" checked>/, 'wrong password: nothing changes');
+  await ctx.post('/settings/connections/which', { db: 'demo', password: OWNER.password }, { cookie });
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo" checked>/);
+  assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), undefined);
+  // Back to the real one: keys asked for, handed on, never shown.
+  await ctx.post('/settings/connections/which', { db: 'real', odAddress: 'http://192.168.1.201:30223/api/v1', developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
+  assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), FAKE_DEV);
+  const p = await page(ctx, cookie);
+  assert.match(p, /<input type="radio" name="db" value="real" checked>/);
+  assert.ok(!p.includes(FAKE_DEV) && !p.includes(FAKE_CUST));
 });
