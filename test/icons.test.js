@@ -11,9 +11,9 @@ test('the shield icon (CONTRACT §4, #206): accepted from manifests and drawn by
   // #224 (Ryan): plain shield = insurance; shield-check = verified insurance.
   assert.match(src('public/shared/shell.js'), /\n    shield: '<path d="M12 3 5 6v5c0 4\.4 3 8\.3 7 9\.5 4-1\.2 7-5\.1 7-9\.5V6l-7-3Z"\/>',/);
   assert.match(src('public/shared/shell.js'), /\n    'shield-check': '<path d="M12 3 5 6v5c0 4\.4 3 8\.3 7 9\.5 4-1\.2 7-5\.1 7-9\.5V6l-7-3Z"\/><path d="m9 12 2 2 4-4"\/>',/);
-  // shield-check is drawn for pages and tiles; as a module's app icon it waits for CONTRACT §4 to list it.
-  assert.ok(!/'shield-check'/.test(src('lib/modules.js')));
-  assert.ok(!/'shield-check'/.test(src('scripts/check-module.js')));
+  // CONTRACT §4 lists shield-check too (TDC-Office-Plan #237, approved by Ryan).
+  assert.match(src('lib/modules.js'), /'shield', 'shield-check'\]/);
+  assert.match(src('scripts/check-module.js'), /'shield', 'shield-check'\]/);
   // Every icon the contract lists is drawn.
   const shell = src('public/shared/shell.js');
   for (const name of ['calendar', 'search', 'mic', 'chart', 'flask', 'box', 'wrench', 'home', 'settings', 'shield', 'shield-check']) assert.match(shell, new RegExp(`\\n    '?${name}'?: '`), name);
