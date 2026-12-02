@@ -5,14 +5,14 @@
 // Statuses: data-status="accent|alert|911|warn|low|ok|new|info".
 
 module.exports = `
-<!-- Status tiles: one per status. aria-selected="true" = the tile being shown.
+<!-- Status tiles: one per status. aria-pressed="true" = the tile being shown (DESIGN.md §5, #180: never aria-selected on a plain button; use role="tab" in a role="tablist" for that).
      On phones they become the bottom tab bar (data-short = short label). -->
 <nav class="tdc-stats" aria-label="Show">
-  <button class="tdc-stat" data-status="accent" aria-selected="true"><span class="tdc-stat-count">12</span><span data-icon="bell"></span><span class="tdc-stat-label">Today</span></button>
-  <button class="tdc-stat" data-status="alert" aria-selected="false"><span class="tdc-stat-count">3</span><span data-icon="alert"></span><span class="tdc-stat-label">Overdue</span><span class="tdc-stat-badge">1 911</span></button>
-  <button class="tdc-stat" data-status="warn" aria-selected="false"><span class="tdc-stat-count">5</span><span data-icon="clock"></span><span class="tdc-stat-label" data-short="Soon">Due soon</span></button>
-  <button class="tdc-stat" data-status="new" aria-selected="false"><span class="tdc-stat-count">4</span><span data-icon="pending"></span><span class="tdc-stat-label" data-short="New">Not started</span></button>
-  <button class="tdc-stat" data-status="ok" aria-selected="false"><span class="tdc-stat-count">27</span><span data-icon="check"></span><span class="tdc-stat-label" data-short="Done">Completed</span></button>
+  <button class="tdc-stat" data-status="accent" aria-pressed="true"><span class="tdc-stat-count">12</span><span data-icon="bell"></span><span class="tdc-stat-label">Today</span></button>
+  <button class="tdc-stat" data-status="alert" aria-pressed="false"><span class="tdc-stat-count">3</span><span data-icon="alert"></span><span class="tdc-stat-label">Overdue</span><span class="tdc-stat-badge">1 911</span></button>
+  <button class="tdc-stat" data-status="warn" aria-pressed="false"><span class="tdc-stat-count">5</span><span data-icon="clock"></span><span class="tdc-stat-label" data-short="Soon">Due soon</span></button>
+  <button class="tdc-stat" data-status="new" aria-pressed="false"><span class="tdc-stat-count">4</span><span data-icon="pending"></span><span class="tdc-stat-label" data-short="New">Not started</span></button>
+  <button class="tdc-stat" data-status="ok" aria-pressed="false"><span class="tdc-stat-count">27</span><span data-icon="check"></span><span class="tdc-stat-label" data-short="Done">Completed</span></button>
 </nav>
 
 <!-- Page banner: icon + title, mono count, and a one-line help text.

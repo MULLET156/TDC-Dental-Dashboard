@@ -340,6 +340,8 @@
       document.body.appendChild(bar);
     }
     var more = el('button', { type: 'button', 'class': 'tdc-stat tdc-stat-more', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [el('span', { 'class': 'tdc-stat-count' }), el('span', { 'class': 'tdc-stat-label', text: 'More' })]);
+    // DESIGN.md §5 (#180): in a tablist, More is a tab too.
+    if (bar.getAttribute('role') === 'tablist') { more.setAttribute('role', 'tab'); more.setAttribute('aria-selected', 'false'); }
     withIcon(more, 'menu');
     bar.appendChild(more);
     more.addEventListener('click', function (e) { e.stopPropagation(); toggle(more, sheet, scrim); });
@@ -462,7 +464,8 @@
   function pageColour() {
     if (explicitPage) return;
     var b = document.body;
-    var tile = document.querySelector('.tdc-stats .tdc-stat[aria-selected="true"]:not(.tdc-stat-more), .tdc-stats .tdc-stat[aria-current="page"]:not(.tdc-stat-more)');
+    // DESIGN.md §5 (#180): tiles are <button aria-pressed>, or role="tab" with aria-selected.
+    var tile = document.querySelector('.tdc-stats .tdc-stat[aria-pressed="true"]:not(.tdc-stat-more), .tdc-stats .tdc-stat[aria-selected="true"]:not(.tdc-stat-more), .tdc-stats .tdc-stat[aria-current="page"]:not(.tdc-stat-more)');
     var btn = document.querySelector('.tdc-actions .tdc-hbtn[aria-current="page"]');
     var status = tile ? STATUS_PAGE[tile.getAttribute('data-status')] : null;
     var kind = !tile && btn ? (btn.getAttribute('data-kind') || 'list') : null;
@@ -473,7 +476,7 @@
   function watchPageColour() {
     pageColour();
     if (explicitPage || !window.MutationObserver) return;
-    new MutationObserver(pageColour).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-current'] });
+    new MutationObserver(pageColour).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current'] });
   }
 
   // ---------- Keep the login alive while someone is using the page ----------
