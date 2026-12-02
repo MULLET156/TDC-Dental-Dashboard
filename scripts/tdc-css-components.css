@@ -421,7 +421,9 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
 /* ---------- Dashboard Settings: grouped tabs and the list page (DESIGN.md §5, #105) ---------- */
 .tdc-tabs-label { align-self: center; font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tdc-muted); margin: 0 2px 0 10px; }
 .tdc-tabs-label:first-child { margin-left: 0; }
-.tdc-pagehead .tdc-back { display: none; font-weight: 600; font-size: 15px; line-height: 1; color: inherit; text-decoration: none; margin-right: 6px; }
+.tdc-pagehead .tdc-back { display: inline; font-weight: 600; font-size: 15px; line-height: 1; color: inherit; text-decoration: none; margin-right: 6px; }
+/* #52: no pill row, so every width shows "‹ Settings" and the page's own name. */
+.tdc-pagehead:has(.tdc-back) [data-icon="settings"], .tdc-pagehead:has(.tdc-back) .tdc-settings-title { display: none; }
 .tdc-settings-list { display: grid; gap: 4px; max-width: 760px; }
 a.tdc-row-link { color: inherit; text-decoration: none; }
 a.tdc-row-link:hover { background: var(--tdc-sunk); }
@@ -434,7 +436,7 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
   .tdc-pagehead:has(.tdc-back) [data-icon="settings"], .tdc-pagehead:has(.tdc-back) .tdc-settings-title { display: none; }
   .tdc-pagehead .tdc-settings-here { white-space: nowrap; }
 }
-@media (min-width: 641px) { .tdc-settings-here { display: none; } }
+
 
 
 /* Settings → Office → Logo (#12): a preview next to each upload. Dark-mode
@@ -474,4 +476,47 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 @media (min-width: 1100px) and (max-width: 1279px) {
   .tdc-hbtn[data-short] { font-size: 0; }
   .tdc-hbtn[data-short]::after { content: attr(data-short); font-size: 14px; }
+}
+
+/* #52.6: long addresses in <code> (Settings → Office "Sent to modules as", the QR card) wrap on phones. */
+.tdc-main code, .tdc-card code, .tdc-msg code { overflow-wrap: anywhere; word-break: break-word; }
+
+
+
+/* Settings and Connections (DESIGN.md §5, kit in tdc-shared.css #256): only what the kit leaves to the page. */
+.tdc-set-group { margin-top: 22px; }
+.tdc-settile .tdc-settile-head [data-icon] { display: inline-flex; }
+.tdc-needs { margin-top: 14px; }
+.tdc-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tdc-card-head h2 { flex-grow: 1; margin: 0; }
+fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
+.tdc-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tdc-text-alert { color: var(--tdc-alert-text, var(--tdc-alert)); font-weight: 600; }
+.tdc-recheck { font-family: var(--tdc-font-mono); }
+.tdc-card .tdc-details { margin: 12px 0; }
+/* The password dialog: the browser's own popover, so it needs no script (CSP stays script-src 'self'). */
+.tdc-askpw { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 20px 22px; margin: auto; }
+.tdc-askpw::backdrop { background: rgba(0, 0, 0, .45); }
+.tdc-askpw .tdc-dtitle { margin: 0 0 12px; }
+@media (max-width: 640px) { .tdc-askpw { margin: auto 0 0; width: 100vw; max-width: 100vw; } }
+
+/* DESIGN.md §5 Header (#251): the app name is never cut off, at any width. */
+.tdc-appname-title, .tdc-appname .tdc-title-row > :first-child { overflow: visible; text-overflow: clip; }
+@media (min-width: 641px) and (max-width: 1099px) {
+  /* Tablets: the page's own buttons (row 2) get their own full-width row under the header. */
+  /* The name column is as wide as the name; the header's own buttons wrap instead. */
+  .tdc-header-in { grid-template-columns: auto max-content minmax(0, 1fr); row-gap: 10px; }
+  .tdc-hright { display: contents; max-width: none; }
+  .tdc-hrow1 { grid-column: 3; grid-row: 1; min-width: 0; }
+  .tdc-hrow2 { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .tdc-appname-title, .tdc-appname .tdc-title-row > :first-child { font-size: clamp(20px, 2.6vw, 26px); white-space: nowrap; }
+  .tdc-appname .tdc-title-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  /* The date never widens the name column; it fits the space the name leaves. */
+  .tdc-appname-date { width: 0; min-width: 100%; }
+  .tdc-logo-full { height: 44px; }
+}
+@media (max-width: 640px) {
+  /* Phones: the name may wrap onto two lines; the Demo data badge goes on its own line under it. */
+  .tdc-appname-title, .tdc-appname .tdc-title-row > :first-child { font-size: 19px; white-space: normal; line-height: 1.15; }
+  .tdc-appname .tdc-title-row { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
