@@ -685,3 +685,17 @@ fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
   .tdc-appname-title, .tdc-appname .tdc-title-row > :first-child { font-size: 19px; white-space: normal; line-height: 1.15; }
   .tdc-appname .tdc-title-row { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
+
+/* "Which Open Dental?" (Ryan, 2026-12-02): Option 1 / Option 2, then only what the picked option needs. */
+.tdc-choice-text > .tdc-choice-step { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tdc-od-legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
+/* .tdc-form makes labels a grid; choice cards keep the kit's layout (radio beside the text, top-aligned). */
+.tdc-form .tdc-choice { display: flex; align-items: flex-start; }
+.tdc-od-next { margin-top: 4px; }
+@supports selector(:has(a)) {
+  .tdc-od-next, .tdc-od-go { display: none; }
+  .tdc-od-chooser:has(input[value=demo]:checked):not([data-current=demo]) :is(.tdc-od-next[data-for=demo], .tdc-od-confirm),
+  .tdc-od-chooser:has(input[value=real]:checked):not([data-current=real]) :is(.tdc-od-next[data-for=real], .tdc-od-confirm) { display: block; }
+  .tdc-od-chooser:has(input[value=demo]:checked):not([data-current=demo]) .tdc-od-go[data-for=demo],
+  .tdc-od-chooser:has(input[value=real]:checked):not([data-current=real]) .tdc-od-go[data-for=real] { display: inline-flex; }
+}
