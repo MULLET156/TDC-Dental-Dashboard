@@ -26,7 +26,7 @@ test('use the demo: the address alone, no keys, replacing anything waiting', asy
   // Real keys still waiting in the drop box…
   await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
   assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), FAKE_DEV);
-  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo">/);
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo" required>/);
 
   // …password needed…
   await ctx.post('/settings/connections/use-demo', { password: 'wrong-one' }, { cookie });
@@ -110,13 +110,18 @@ test('Reset demo data: owner or admin, confirmed, and only while on the demo', a
   assert.match(await page(ctx, adm), /didn(&#39;|')t work/);
 });
 
-test('wizard: "Use the demo database" or "Connect to my Open Dental"', async (t) => {
+test('wizard: Option 1 (demo) or Option 2 (my Open Dental), one choice in one form (Ryan, 2026-12-02)', async (t) => {
   const ctx = await startAll({ hello: false, shared: true });
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
   const w = (await ctx.req('GET', '/settings/wizard/opendental', { cookie })).text;
-  assert.match(w, /Try it with the demo database/);
-  assert.match(w, /Connect to my Open Dental/);
+  assert.match(w, /Option 1<\/span><b>Demo database/);
+  assert.match(w, /Option 2<\/span><b>My Open Dental/);
+  assert.equal((w.match(/class="tdc-form tdc-od-chooser"/g) || []).length, 1, 'one form, not one per option');
+  assert.equal((w.match(/name="password"/g) || []).length, 1, 'password asked once');
+  assert.match(w, /You can switch between the two any time/);
+  await ctx.post('/settings/wizard/opendental', { password: OWNER.password }, { cookie });
+  assert.match((await ctx.req('GET', '/settings/wizard/opendental', { cookie })).text, /Choose Option 1 \(demo database\) or Option 2/);
   await ctx.post('/settings/wizard/opendental', { mode: 'demo', password: 'wrong-one' }, { cookie });
   assert.ok(!fs.existsSync(inbox(ctx, 'opendental.env')));
   const r = await ctx.post('/settings/wizard/opendental', { mode: 'demo', password: OWNER.password }, { cookie });
@@ -137,14 +142,14 @@ test('"Which Open Dental?" radio cards switch both ways from one dialog (DESIGN.
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
   await ctx.post('/settings/connections/which', { db: 'demo', password: 'wrong-one' }, { cookie });
-  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="real" checked>/, 'wrong password: nothing changes');
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="real" checked required>/, 'wrong password: nothing changes');
   await ctx.post('/settings/connections/which', { db: 'demo', password: OWNER.password }, { cookie });
-  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo" checked>/);
+  assert.match(await page(ctx, cookie), /<input type="radio" name="db" value="demo" checked required>/);
   assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), undefined);
   // Back to the real one: keys asked for, handed on, never shown.
   await ctx.post('/settings/connections/which', { db: 'real', odAddress: 'http://192.168.1.201:30223/api/v1', developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
   assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), FAKE_DEV);
   const p = await page(ctx, cookie);
-  assert.match(p, /<input type="radio" name="db" value="real" checked>/);
+  assert.match(p, /<input type="radio" name="db" value="real" checked required>/);
   assert.ok(!p.includes(FAKE_DEV) && !p.includes(FAKE_CUST));
 });
