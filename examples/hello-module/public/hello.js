@@ -18,7 +18,7 @@
   'use strict';
   document.querySelectorAll('.tdc-stats .tdc-stat:not(.tdc-stat-more)').forEach(function (tile, _, all) {
     tile.addEventListener('click', function () {
-      all.forEach(function (t) { t.setAttribute('aria-selected', t === tile ? 'true' : 'false'); });
+      all.forEach(function (t) { t.setAttribute('aria-pressed', t === tile ? 'true' : 'false'); });
     });
   });
   // "Group by" is remembered on this device (DESIGN.md §5).

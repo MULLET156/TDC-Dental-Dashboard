@@ -299,7 +299,7 @@ main .tdc-actions { margin-bottom: 12px; }
 .tdc-stat-count { font-family: var(--tdc-font-mono); font-size: 18px; font-weight: 700; }
 .tdc-stat .tdc-icon { width: 18px; height: 18px; }
 .tdc-stat-label { overflow: hidden; text-overflow: ellipsis; }
-.tdc-stat[aria-selected="true"], .tdc-stat[aria-current="page"] { background: var(--s); color: var(--s-on); box-shadow: 0 0 0 3px var(--tdc-bg), 0 0 0 5px var(--tdc-ink); }
+.tdc-stat[aria-pressed="true"], .tdc-stat[aria-selected="true"], .tdc-stat[aria-current="page"] { background: var(--s); color: var(--s-on); box-shadow: 0 0 0 3px var(--tdc-bg), 0 0 0 5px var(--tdc-ink); }
 .tdc-stat-badge { position: absolute; top: -11px; right: 14px; padding: 1px 7px; border-radius: 999px; background: var(--tdc-911); color: #FFFFFF; font-family: var(--tdc-font-mono); font-size: 11px; font-weight: 700; line-height: 18px; }
 .tdc-stat-more { display: none !important; }
 
@@ -500,7 +500,7 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
 }
 @media (max-width: 760px) {
   .tdc-stat-label { display: none; }
-  .tdc-stat[aria-selected="true"] .tdc-stat-label { display: inline; }
+  .tdc-stat[aria-pressed="true"] .tdc-stat-label, .tdc-stat[aria-selected="true"] .tdc-stat-label { display: inline; }
 }
 
 /* ---------- Phone, 640px and narrower ---------- */
@@ -541,13 +541,13 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
     font-size: 12px; font-weight: 600; border-radius: 12px;
   }
   .tdc-stat .tdc-icon { width: 24px; height: 24px; }
-  .tdc-stat-label, .tdc-stat[aria-selected="true"] .tdc-stat-label { display: block; max-width: 100%; }
+  .tdc-stat-label, .tdc-stat[aria-pressed="true"] .tdc-stat-label, .tdc-stat[aria-selected="true"] .tdc-stat-label { display: block; max-width: 100%; }
   .tdc-stat-label[data-short] { font-size: 0; }
   .tdc-stat-label[data-short]::after { content: attr(data-short); font-size: 12px; }
   .tdc-stat-count { position: absolute; top: 2px; left: 50%; margin-left: 4px; min-width: 20px; padding: 0 5px; border-radius: 999px; font-size: 11px; line-height: 18px; text-align: center; background: var(--s); color: var(--s-on); }
   .tdc-stat-count:empty { display: none; }
   .tdc-stat-badge { display: none; }
-  .tdc-stat[aria-selected="true"], .tdc-stat[aria-current="page"] { background: var(--s-soft); color: var(--s-text); }
+  .tdc-stat[aria-pressed="true"], .tdc-stat[aria-selected="true"], .tdc-stat[aria-current="page"] { background: var(--s-soft); color: var(--s-text); }
   .tdc-stat-more { display: flex !important; --s: var(--tdc-ink); --s-text: var(--tdc-ink); --s-soft: var(--tdc-sunk); }
 
   .tdc-more-sheet {
@@ -627,3 +627,16 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 .tdc-mod details { margin-top: 8px; }
 .tdc-mod-switch { margin: 0; }
 .tdc-soon, .tdc-soon strong { color: var(--tdc-muted); } /* not opacity: muted text keeps its contrast */
+
+/* DESIGN.md §5 Header (#180): at 1100px and up the app name is never cut off. Its column takes
+   the name's full width; the buttons on the right wrap first, and at 1100–1279px a button with
+   data-short shows its short label ("Appointment book" → "Book"). Never icon-only. */
+@media (min-width: 1100px) {
+  .tdc-header-in { grid-template-columns: 240px max-content minmax(0, 1fr); }
+  .tdc-appname { flex: none; }
+  .tdc-appname-title { overflow: visible; text-overflow: clip; }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .tdc-hbtn[data-short] { font-size: 0; }
+  .tdc-hbtn[data-short]::after { content: attr(data-short); font-size: 14px; }
+}
