@@ -50,7 +50,7 @@ test('Test Claude on Connections: result and reason kept and shown, Things need 
   const cookie = await setupOwner(ctx);
   await ctx.post('/settings/modules/add', { id: 'voice' }, { cookie });
   await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password, do: 'save' }, { cookie });
-  assert.match((await ctx.req('GET', '/settings', { cookie })).text, /data-tile="claude"[\s\S]*?Key set · not tested/);
+  assert.match((await ctx.req('GET', '/settings', { cookie })).text, /data-tile="ai"[\s\S]*?Claude · not tested/);
   // An admin can test; front desk can't.
   await addUser(ctx, cookie, { username: 'adm', roles: ['admin'] });
   const adm = (await login(ctx, 'adm', 'staff-password-1')).cookie;
@@ -58,14 +58,14 @@ test('Test Claude on Connections: result and reason kept and shown, Things need 
   const page = (await ctx.req('GET', '/settings/connections', { cookie })).text;
   assert.match(page, /<span class="tdc-sbadge" data-status="alert">Last test failed<\/span>/);
   assert.match(page, /credit balance is too low/);
-  assert.match(page, /console\.anthropic\.com → Billing/);
+  assert.match(page, /Check the account(&#39;|')s billing/);
   assert.ok(!page.includes(FAKE_AI));
   const home = (await ctx.req('GET', '/settings', { cookie })).text;
   assert.match(home, /data-status="alert"[\s\S]*?things? needs? you[\s\S]*?Claude(&#39;|')s last test failed/);
   // Kept: when, worked or not, the reason. Never the key.
   const cfg = fs.readFileSync(path.join(ctx.dataDir, 'config.json'), 'utf8');
   assert.ok(!cfg.includes(FAKE_AI));
-  assert.equal(JSON.parse(cfg).claudeTest.ok, false);
+  assert.equal(JSON.parse(cfg).connTests.claude.ok, false);
 });
 
 test('one password for Replace or Remove the Claude key (#52)', async (t) => {
@@ -74,9 +74,10 @@ test('one password for Replace or Remove the Claude key (#52)', async (t) => {
   const cookie = await setupOwner(ctx);
   await ctx.post('/settings/modules/add', { id: 'voice' }, { cookie });
   await ctx.post('/settings/connections/anthropic', { anthropicKey: FAKE_AI, password: OWNER.password, do: 'save' }, { cookie });
+  await ctx.post('/settings/connections/baa-claude', { baa: 'yes', password: OWNER.password }, { cookie });
   const page = (await ctx.req('GET', '/settings/connections', { cookie })).text;
   // DESIGN.md §5: each change is one .tdc-dialog asking the password once.
-  for (const [dlg, act] of [['dlg-claude', 'save'], ['dlg-claude-rm', 'remove']]) {
+  for (const [dlg, act] of [['dlg-key-claude', 'save'], ['dlg-rm-claude', 'remove']]) {
     const at = page.indexOf(`id="${dlg}"`);
     assert.ok(at > 0, dlg);
     const box = page.slice(at, page.indexOf('</form>', at));
@@ -84,8 +85,8 @@ test('one password for Replace or Remove the Claude key (#52)', async (t) => {
     assert.equal((box.match(/name="password"/g) || []).length, 1, 'one password field');
     assert.match(box, new RegExp(`name="do" value="${act}"`));
   }
-  assert.match(page, /popovertarget="dlg-claude">Replace key</);
-  assert.match(page, /popovertarget="dlg-claude-rm">Remove key</);
+  assert.match(page, /popovertarget="dlg-key-claude">Replace key</);
+  assert.match(page, /popovertarget="dlg-rm-claude">Remove key</);
   // Wrong password: nothing removed.
   await ctx.post('/settings/connections/anthropic', { password: 'wrong-one', do: 'remove' }, { cookie });
   assert.match(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8'), /ANTHROPIC_API_KEY/);
@@ -131,7 +132,7 @@ test('Settings home: tiles in four groups with a badge each, Things need you, no
   const cookie = await setupOwner(ctx);
   const home = (await ctx.req('GET', '/settings', { cookie })).text;
   for (const g of ['Practice', 'Connections', 'Modules', 'System']) assert.match(home, new RegExp(`<h3 class="tdc-gh" data-nofold[^>]*><span>${g}</span></h3>`));
-  for (const id of ['office', 'staff', 'providers', 'sessions', 'opendental', 'claude', 'links', 'modules', 'tiles', 'status', 'updates', 'backup', 'history', 'wizard']) {
+  for (const id of ['office', 'staff', 'providers', 'sessions', 'opendental', 'ai', 'scrapers', 'links', 'modules', 'tiles', 'status', 'updates', 'backup', 'history', 'wizard']) {
     assert.match(home, new RegExp(`class="tdc-settile"[^>]*data-tile="${id}">[\\s\\S]*?<span class="tdc-sbadge" data-status="(ok|info|new|warn|alert)">`), id);
   }
   assert.ok(!/tdc-settings-tabs/.test(home), 'no pill row');

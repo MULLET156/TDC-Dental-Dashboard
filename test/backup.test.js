@@ -90,6 +90,10 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   await a.post('/settings/modules/add', { id: 'daysheet' }, { cookie });
   await a.post('/settings/modules/add', { id: 'voice' }, { cookie }); // the key goes only to modules that are on
   await a.post('/settings/connections/anthropic', { anthropicKey: 'sk-ant-api03-' + 'f'.repeat(40), password: OWNER.password }, { cookie });
+  await a.post('/settings/connections/baa-claude', { baa: 'yes', password: OWNER.password }, { cookie });
+  // #273: a web page service key and the Use-first order travel in the backup too.
+  await a.post('/settings/connections/key-apify', { key: 'apify_api_' + 'A'.repeat(36), password: OWNER.password }, { cookie });
+  await a.post('/settings/connections/order-ai', { first: 'gemini', password: OWNER.password }, { cookie });
   await a.post('/settings/updates/daysheet/auto', { autoUpdate: '0' }, { cookie });
   a.app.config.setPracticeName('Example Dental');
   const oldSecret = a.app.config.module('daysheet').secret;
@@ -108,7 +112,7 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   assert.deepEqual(file.parts.map((p) => p.id), ['dashboard', 'modules', 'gateway']);
   assert.equal(gwA.seen[0].aad, 'tdc-office-backup/1/gateway');
   // Nothing private on the outside of the file.
-  for (const secret of ['Example Dental', OWNER.username, 'front1', 'FakeDevKey12345', PASS, 'sk-ant-']) assert.ok(!fileText.includes(secret), `outside shows ${secret}`);
+  for (const secret of ['Example Dental', OWNER.username, 'front1', 'FakeDevKey12345', PASS, 'sk-ant-', 'apify_api_']) assert.ok(!fileText.includes(secret), `outside shows ${secret}`);
   assert.ok(!a.logs.join('\n').includes(PASS), 'passphrase never logged');
   assert.ok(!fs.readFileSync(path.join(a.dataDir, 'settings-history.jsonl'), 'utf8').includes(PASS));
   assert.match((await a.req('GET', '/settings/history', { cookie })).text, /Backup made/);
@@ -140,6 +144,10 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'enabled.json'), 'utf8')), { daysheet: true, voice: true });
   assert.equal(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'daysheet', 'update.json'), 'utf8')).autoUpdate, false);
   assert.match(fs.readFileSync(path.join(c.modulesDir, 'voice', 'module.env'), 'utf8'), /ANTHROPIC_API_KEY=sk-ant-/);
+  const vault = fs.readFileSync(path.join(c.modulesDir, '.dashboard', 'connections.env'), 'utf8');
+  assert.match(vault, /APIFY_TOKEN=apify_api_A{36}/);
+  assert.match(vault, /BAA=claude/);
+  assert.match(vault, /AI_ORDER=gemini,claude,openai/);
   // The gateway got its part, opened it with the derived key, and reported back.
   for (let i = 0; i < 40 && !gwC.seen.some((x) => x.type === 'restore'); i++) await new Promise((res) => setTimeout(res, 50));
   assert.equal(gwC.seen.find((x) => x.type === 'restore').contents.keys.OD_DEVELOPER_KEY, 'FakeDevKey12345');
