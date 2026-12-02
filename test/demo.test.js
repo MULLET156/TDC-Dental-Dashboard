@@ -26,7 +26,7 @@ test('use the demo: the address alone, no keys, replacing anything waiting', asy
   // Real keys still waiting in the drop box…
   await ctx.post('/settings/connections/opendental', { developerKey: FAKE_DEV, customerKey: FAKE_CUST, password: OWNER.password }, { cookie });
   assert.equal(readDrop(ctx).get('OD_DEVELOPER_KEY'), FAKE_DEV);
-  assert.match(await page(ctx, cookie), /Try it with the demo database/);
+  assert.match(await page(ctx, cookie), /Use the demo database/);
 
   // …password needed…
   await ctx.post('/settings/connections/use-demo', { password: 'wrong-one' }, { cookie });
@@ -40,7 +40,7 @@ test('use the demo: the address alone, no keys, replacing anything waiting', asy
   assert.ok(fs.existsSync(inbox(ctx, 'test-now')), 'and a test');
   assert.equal(ctx.app.config.data.odMode, 'demo');
   const p = await page(ctx, cookie);
-  assert.match(p, /Using the demo database/);
+  assert.match(p, /data-choice="demo"[\s\S]*?In use/);
   assert.match(p, /Reset demo data/);
   // History: the change, never a value.
   const hist = (await ctx.req('GET', '/settings/history', { cookie })).text;

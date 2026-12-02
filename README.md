@@ -2,6 +2,8 @@
 
 # TDC Dental Dashboard
 
+> **Installing the whole suite for a practice?** Use the one install guide: [TDC-Office-Installer INSTALL.md](https://github.com/MULLET156/TDC-Office-Installer/blob/main/INSTALL.md) (TrueNAS first, then any Docker host). It also covers trusting the office certificate on each device. This README is for running and developing the Dashboard on its own.
+
 The **front door** of Toledo Dental Care's office website. Staff open one link, log in once, and see one site: a home page with tiles from each module, a shared header, and the modules themselves (Daysheet, Treatment Finder, Voice Charting, Practice Numbers) behind it. It also links to the Lab Tracker, Supply Room and Maintenance Tracker.
 
 The Dashboard **never talks to Open Dental**. It handles logins and passes each staff member's requests to the right module, with a tamper-proof stamp saying who they are (see the shared plan, [TDC-Office-Plan](https://github.com/MULLET156/TDC-Office-Plan)).

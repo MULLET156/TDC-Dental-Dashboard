@@ -1,5 +1,7 @@
 # Dashboard on TrueNAS SCALE (the office server)
 
+> **For a practice installing the whole suite:** follow [INSTALL.md](https://github.com/MULLET156/TDC-Office-Installer/blob/main/INSTALL.md) in TDC-Office-Installer instead (one YAML for every part). This page is for running the Dashboard on its own.
+
 The Dental Dashboard is the **front door** of TDC Office in the office: staff open it in Chrome or Edge, log in, and reach every module through it. It runs on the TrueNAS box next to the gateway and the modules, and it updates itself from GitHub releases, just like the gateway ([opendental-claude docs/truenas.md](https://github.com/MULLET156/opendental-claude/blob/main/docs/truenas.md)).
 
 ```

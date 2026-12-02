@@ -50,7 +50,7 @@ test('gateway status and the Test button', async (t) => {
   fs.writeFileSync(path.join(ctx.modulesDir, 'gateway', 'status.json'), JSON.stringify({ opendental: 'ok', testedAt: '2026-11-30T05:00:00Z', stage: 'live', version: '0.18.0', extra: 'ignored' }));
   const page = await ctx.req('GET', '/settings/connections', { cookie });
   assert.match(page.text, /Connected/);
-  assert.match(page.text, /Gateway v0\.18\.0\./);
+  assert.match(page.text, /v0\.18\.0/);
   await ctx.post('/settings/connections/test', {}, { cookie });
   assert.ok(fs.existsSync(inbox(ctx, 'test-now')));
 });
@@ -66,7 +66,7 @@ test('Anthropic key goes to Voice Charting\'s settings file, write-only', async 
   assert.ok(env.get('MODULE_SECRET'), 'the module secret is kept');
   const page = await ctx.req('GET', '/settings/connections', { cookie });
   assert.ok(!page.text.includes(FAKE_AI));
-  assert.match(page.text, /Set<\/span>/);
+  assert.match(page.text, /Key set · not tested/);
   await ctx.post('/settings/modules/voice/secret', {}, { cookie });
   assert.equal(parse(fs.readFileSync(path.join(ctx.modulesDir, 'voice', 'module.env'), 'utf8')).get('ANTHROPIC_API_KEY'), FAKE_AI, 'a new module secret keeps the key');
   await ctx.post('/settings/connections/anthropic-clear', { password: OWNER.password }, { cookie });
@@ -132,7 +132,7 @@ test('demo Open Dental: "Demo database" on Connections and Status, and the Demo 
   assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, true);
   assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Demo database/);
   assert.match((await ctx.req('GET', '/settings/status', { cookie })).text, /Demo database/);
-  assert.match((await ctx.req('GET', '/settings', { cookie })).text, /Demo database connected/);
+  assert.match((await ctx.req('GET', '/settings', { cookie })).text, /data-tile="opendental"[\s\S]*?Demo database/);
   // An older gateway during the switch-over: "stage": "design" is demo too.
   status({ opendental: 'ok', stage: 'design' });
   assert.equal((await ctx.req('GET', '/api/nav', { cookie })).json.demo, true);
@@ -182,7 +182,7 @@ test('Anthropic key: only to Voice Charting and Insurance while they\'re on (CON
   // Both off: the key isn't lost.
   await ctx.post('/settings/modules/insurance/switch', { on: '0' }, { cookie });
   await ctx.post('/settings/modules/voice/switch', { on: '0' }, { cookie });
-  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /neither is on now/);
+  assert.match((await ctx.req('GET', '/settings/connections', { cookie })).text, /Neither Voice Charting nor Insurance is on now/);
   await ctx.post('/settings/modules/insurance/switch', { on: '1' }, { cookie });
   assert.equal(envOf('insurance').get('ANTHROPIC_API_KEY'), FAKE_AI);
   // Remove: gone from both.

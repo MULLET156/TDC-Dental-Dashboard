@@ -421,7 +421,9 @@ details.tdc-card > summary { cursor: pointer; font-weight: 650; min-height: var(
 /* ---------- Dashboard Settings: grouped tabs and the list page (DESIGN.md §5, #105) ---------- */
 .tdc-tabs-label { align-self: center; font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tdc-muted); margin: 0 2px 0 10px; }
 .tdc-tabs-label:first-child { margin-left: 0; }
-.tdc-pagehead .tdc-back { display: none; font-weight: 600; font-size: 15px; line-height: 1; color: inherit; text-decoration: none; margin-right: 6px; }
+.tdc-pagehead .tdc-back { display: inline; font-weight: 600; font-size: 15px; line-height: 1; color: inherit; text-decoration: none; margin-right: 6px; }
+/* #52: no pill row, so every width shows "‹ Settings" and the page's own name. */
+.tdc-pagehead:has(.tdc-back) [data-icon="settings"], .tdc-pagehead:has(.tdc-back) .tdc-settings-title { display: none; }
 .tdc-settings-list { display: grid; gap: 4px; max-width: 760px; }
 a.tdc-row-link { color: inherit; text-decoration: none; }
 a.tdc-row-link:hover { background: var(--tdc-sunk); }
@@ -434,7 +436,7 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
   .tdc-pagehead:has(.tdc-back) [data-icon="settings"], .tdc-pagehead:has(.tdc-back) .tdc-settings-title { display: none; }
   .tdc-pagehead .tdc-settings-here { white-space: nowrap; }
 }
-@media (min-width: 641px) { .tdc-settings-here { display: none; } }
+
 
 
 /* Settings → Office → Logo (#12): a preview next to each upload. Dark-mode
@@ -475,3 +477,41 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
   .tdc-hbtn[data-short] { font-size: 0; }
   .tdc-hbtn[data-short]::after { content: attr(data-short); font-size: 14px; }
 }
+
+/* #52.6: long addresses in <code> (Settings → Office "Sent to modules as", the QR card) wrap on phones. */
+.tdc-main code, .tdc-card code, .tdc-msg code { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Settings home (Dashboard #52, Ryan's canvas): four groups of tiles, a status badge on each,
+   "Things need you" above. Kit tokens and badges only. */
+.tdc-set-group { margin-top: 22px; }
+.tdc-set-group-title { margin: 0 0 10px; font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--tdc-muted); }
+.tdc-set-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.tdc-set-tile { display: flex; flex-direction: column; gap: 10px; min-height: 118px; padding: 16px 18px; color: var(--tdc-ink); text-decoration: none; margin: 0; }
+.tdc-set-tile:hover { border-color: var(--tdc-page); }
+.tdc-set-tile:focus-visible { outline: 3px solid var(--tdc-page); outline-offset: 2px; }
+.tdc-set-tile-head { display: flex; align-items: center; gap: 10px; }
+.tdc-set-tile-head .tdc-icon { color: var(--tdc-muted); }
+.tdc-set-tile-name { font-weight: 700; font-size: 16px; }
+.tdc-set-tile-what { color: var(--tdc-muted); font-size: 14px; flex-grow: 1; }
+.tdc-set-tile-badge { display: block; }
+.tdc-badge-info { color: var(--tdc-ink); }
+.tdc-needs { margin-top: 14px; }
+.tdc-needs-list { margin: 4px 0 0; padding-left: 18px; }
+.tdc-needs-list li { margin: 2px 0; }
+@media (max-width: 640px) { .tdc-set-tiles { grid-template-columns: 1fr; } .tdc-set-tile { min-height: 0; } }
+
+/* Connections (Dashboard #52): "Which Open Dental?" choices, card head with its badge, label/value rows. */
+.tdc-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tdc-card-head h2 { flex-grow: 1; margin: 0; }
+.tdc-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 12px 0; }
+.tdc-choice { border: 1px solid var(--tdc-line); border-radius: 12px; padding: 16px 18px; }
+.tdc-choice[aria-current="true"] { border: 2px solid var(--tdc-page); }
+.tdc-choice-name { font-weight: 700; font-size: 17px; margin: 0 0 4px; }
+.tdc-kvs { margin: 12px 0; }
+.tdc-kv { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--tdc-line); }
+.tdc-kv dt { color: var(--tdc-muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.tdc-kv dd { margin: 0; overflow-wrap: anywhere; }
+.tdc-text-alert { color: var(--tdc-alert-text, var(--tdc-alert)); font-weight: 600; }
+.tdc-card details { margin-top: 12px; }
+.tdc-recheck { font-family: var(--tdc-font-mono); }
+@media (max-width: 640px) { .tdc-kv { grid-template-columns: 1fr; gap: 2px; } }
