@@ -144,7 +144,7 @@ test('backup on one install, restore on a fresh one: staff, settings, switches, 
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'enabled.json'), 'utf8')), { daysheet: true, voice: true });
   assert.equal(JSON.parse(fs.readFileSync(path.join(c.modulesDir, 'daysheet', 'update.json'), 'utf8')).autoUpdate, false);
   assert.match(fs.readFileSync(path.join(c.modulesDir, 'voice', 'module.env'), 'utf8'), /ANTHROPIC_API_KEY=sk-ant-/);
-  const vault = fs.readFileSync(path.join(c.modulesDir, '.dashboard', 'connections.env'), 'utf8');
+  const vault = fs.readFileSync(path.join(c.dataDir, 'connections.env'), 'utf8');
   assert.match(vault, /APIFY_TOKEN=apify_api_A{36}/);
   assert.match(vault, /BAA=claude/);
   assert.match(vault, /AI_ORDER=gemini,claude,openai/);
