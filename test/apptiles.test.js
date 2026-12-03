@@ -150,7 +150,7 @@ test('known ports for the three apps; supply and maintenance need no gateway key
   const urls = Object.fromEntries(ctx.app.config.modules().map((m) => [m.id, m.baseUrl]));
   assert.deepEqual(urls, { lab: 'http://127.0.0.1:3105', supply: 'http://127.0.0.1:3106', maintenance: 'http://127.0.0.1:3107' });
   const page = (await ctx.req('GET', '/settings/modules', { cookie: owner })).text;
-  assert.equal((page.match(/No gateway key yet/g) || []).length, 1, 'only the Lab Tracker needs one');
+  assert.equal((page.match(/Waiting for its gateway key/g) || []).length, 1, 'only the Lab Tracker needs one');
   assert.equal((page.match(/needs no gateway key/g) || []).length, 2);
 });
 

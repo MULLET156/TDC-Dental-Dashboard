@@ -769,3 +769,7 @@ fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.tdc-modchip, .tdc-modbar-pill[aria-current="page"], .tdc-modbar-pill[aria-current="page"] .tdc-modbar-icon, .tdc-modsheet-tile[aria-current="page"], .tdc-modsheet-tile .tdc-modbar-icon) { color: #11191C; }
 }
+
+/* A pressed button that's working (Ryan, 2026-12-02), and the note on a page that refreshes itself. */
+.tdc-working { cursor: progress; opacity: .8; }
+.tdc-autorefresh { font-size: 13px; margin: 8px 0 0; }
