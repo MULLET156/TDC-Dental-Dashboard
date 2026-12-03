@@ -700,6 +700,76 @@
   };
   window.TDC.ready.catch(function () {});
 
+  // ---------- Pages that are waiting on something refresh by themselves (Ryan, 2026-12-02) ----------
+  // A page marks what it's waiting for with data-tdc-pending (the gateway taking keys, an update
+  // running, a module getting its gateway key, a test…). While anything is marked, the page
+  // reloads every few seconds, but never while someone is typing, has changed a field or has a
+  // box open, and only once the server answers (an update may be restarting it).
+  // Every 4 s for 2 minutes, then every 15 s; it stops after 15 minutes.
+  var edited = false;
+  function busy() {
+    var a = document.activeElement;
+    if (edited || document.hidden || openMenu) return true;
+    if (a && a !== document.body && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
+    try { if (document.querySelector(':popover-open')) return true; } catch (e) { /* older browsers */ }
+    return !!document.querySelector('.tdc-goto:not([hidden]), .tdc-modsheet:not([hidden]), dialog[open]');
+  }
+  function autoRefresh() {
+    var key = 'tdc:wait:' + location.pathname;
+    if (!document.querySelector('[data-tdc-pending]')) { try { sessionStorage.removeItem(key); } catch (e) { /* none */ } return; }
+    var started = Date.now();
+    try { started = Number(sessionStorage.getItem(key)) || Date.now(); sessionStorage.setItem(key, String(started)); } catch (e) { /* none */ }
+    var waited = Date.now() - started;
+    if (waited > 15 * 60 * 1000) return;
+    var main = document.querySelector('.tdc-main');
+    if (main && !main.querySelector('.tdc-autorefresh')) {
+      var note = el('p', { 'class': 'tdc-muted tdc-autorefresh', text: 'This page updates by itself until it\'s done.' });
+      var head = main.querySelector('.tdc-pagehead');
+      var after = main.querySelector('.tdc-msg') || head;
+      if (after && after.parentNode === main) main.insertBefore(note, after.nextSibling); else main.insertBefore(note, main.firstChild);
+    }
+    document.addEventListener('input', function (e) { if (e.target && e.target.form) edited = true; }, true);
+    function tick() {
+      if (busy()) { setTimeout(tick, 3000); return; }
+      fetch('/health', { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { if (r.ok) location.reload(); else setTimeout(tick, 5000); })
+        .catch(function () { setTimeout(tick, 5000); });
+    }
+    setTimeout(tick, waited < 2 * 60 * 1000 ? 4000 : 15000);
+  }
+
+  // A button that was pressed shows it's working (a test can take a few seconds), and a
+  // second press doesn't send the form twice.
+  function busyForms() {
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || String(f.method).toLowerCase() !== 'post' || e.defaultPrevented) return;
+      if (f.__tdcSent) { e.preventDefault(); return; }
+      f.__tdcSent = true;
+      var b = e.submitter || f.querySelector('button[type=submit], button:not([type])');
+      setTimeout(function () {
+        if (!b) return;
+        b.__tdcHtml = b.innerHTML;
+        b.setAttribute('aria-busy', 'true');
+        b.classList.add('tdc-working');
+        b.textContent = 'Working…';
+      }, 0);
+      // If the page stays (a download, or the browser kept it), let the form be used again.
+      setTimeout(function () { f.__tdcSent = false; idle(b); }, 15000);
+    });
+    function idle(b) {
+      if (!b || b.__tdcHtml === undefined) return;
+      b.innerHTML = b.__tdcHtml; delete b.__tdcHtml;
+      b.removeAttribute('aria-busy'); b.classList.remove('tdc-working');
+    }
+    // Back/forward cache: a page shown again must not keep "Working…".
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      document.querySelectorAll('.tdc-working').forEach(idle);
+      document.querySelectorAll('form').forEach(function (f) { f.__tdcSent = false; });
+    });
+  }
+
   function start() {
     hydrateIcons();
     swapLogos();
@@ -711,6 +781,8 @@
     if (document.body.getAttribute('data-shell') === 'none') return;
     buildHeader();
     prepareFind();
+    busyForms();
+    autoRefresh();
     Promise.all([getJson('/api/me'), getJson('/api/nav')]).then(function (r) {
       fillHeader(r[0], r[1]);
       place();

@@ -1,6 +1,6 @@
 {
   "name": "tdc-dental-dashboard",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "TDC Office front door: login, staff, shared look, home tiles, and the signed pass-through to modules.",
   "private": true,
   "main": "server.js",
