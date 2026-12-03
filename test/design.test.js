@@ -61,8 +61,10 @@ test('content width is 1140px for header and page', () => {
 });
 
 test('shell.js uses the brand logos and never inserts scripts', () => {
+  // DESIGN.md §5 (#289): the logo sits on a white tile in the tinted header, so the shell uses
+  // the light logos in both themes; the dark ones stay for pages without the header.
+  for (const f of ['logo-horizontal.png', 'logo-mark.png']) assert.ok(shell.includes(`/shared/${f}`), f);
   for (const f of ['logo-horizontal.png', 'logo-horizontal-dark.png', 'logo-mark.png', 'logo-mark-dark.png']) {
-    assert.ok(shell.includes(`/shared/${f}`), f);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'shared', f)), f);
   }
   // The only script the shell adds is the suite's own shared file (DESIGN.md §9).
