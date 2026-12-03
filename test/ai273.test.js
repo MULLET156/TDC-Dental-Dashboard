@@ -79,7 +79,7 @@ test('a wrong shape, a missing zone, or a non-owner changes nothing', async (t) 
   const ctx = await startAll({ hello: false, shared: true });
   t.after(() => ctx.close());
   const owner = await setupOwner(ctx);
-  const vault = () => { try { return fs.readFileSync(path.join(ctx.modulesDir, '.dashboard', 'connections.env'), 'utf8'); } catch { return ''; } };
+  const vault = () => { try { return fs.readFileSync(path.join(ctx.dataDir, 'connections.env'), 'utf8'); } catch { return ''; } };
   await ctx.post('/settings/connections/key-apify', { key: 'not-a-token', ...pw }, { cookie: owner });
   assert.match((await ctx.req('GET', '/settings/connections', { cookie: owner })).text, /doesn(&#39;|')t look like a Apify key/);
   await ctx.post('/settings/connections/key-brightdata', { key: K.brightdata, ...pw }, { cookie: owner });
@@ -91,7 +91,9 @@ test('a wrong shape, a missing zone, or a non-owner changes nothing', async (t) 
   assert.equal(vault(), '');
   // The vault file is the Dashboard's alone: private, outside every module's folder.
   await ctx.post('/settings/connections/key-openai', { key: K.openai, ...pw }, { cookie: owner });
-  const st = fs.statSync(path.join(ctx.modulesDir, '.dashboard', 'connections.env'));
+  // Dashboard #58: in the Dashboard's own data folder, never in the shared folder the gateway mounts.
+  const st = fs.statSync(path.join(ctx.dataDir, 'connections.env'));
+  assert.equal(fs.existsSync(path.join(ctx.modulesDir, '.dashboard')), false);
   if (process.platform !== 'win32') assert.equal(st.mode & 0o777, 0o600);
 });
 
@@ -117,7 +119,7 @@ test('migration: the Anthropic key from before #273 comes in, ticked as BAA-cove
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-273-'));
   const files = new ModuleFiles(dir);
   files.update('voice', { MODULE_SECRET: 's'.repeat(43), ANTHROPIC_API_KEY: K.claude });
-  const c = new Connections(dir);
+  const c = new Connections(path.join(dir, 'data', 'connections.env'));
   assert.equal(c.migrate(files), true);
   assert.equal(c.key('claude'), K.claude);
   assert.ok(c.baa().has('claude'));
@@ -179,4 +181,18 @@ test('Test on the page: an admin can test, the result is kept without the key', 
   const cfg = fs.readFileSync(path.join(ctx.dataDir, 'config.json'), 'utf8');
   assert.ok(!cfg.includes(K.apify) && !page.includes(K.apify));
   assert.equal(JSON.parse(cfg).connTests.apify.by, 'adm');
+});
+
+test('#58: a key file left in the shared folder by v0.21 moves to the data folder on start', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-58-'));
+  const shared = path.join(root, 'module-settings');
+  fs.mkdirSync(path.join(shared, '.dashboard'), { recursive: true });
+  fs.writeFileSync(path.join(shared, '.dashboard', 'connections.env'), `APIFY_TOKEN=${K.apify}\nBAA=claude\n`);
+  const file = path.join(root, 'data', 'connections.env');
+  const c = new Connections(file, { sharedDir: shared });
+  assert.equal(c.key('apify'), K.apify);
+  assert.ok(c.baa().has('claude'));
+  assert.equal(fs.existsSync(path.join(shared, '.dashboard')), false, 'gone from the shared folder');
+  if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  fs.rmSync(root, { recursive: true, force: true });
 });
