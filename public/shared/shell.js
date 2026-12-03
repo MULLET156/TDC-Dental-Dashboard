@@ -176,16 +176,21 @@
     var row = el('div', { 'class': 'tdc-header-in' });
 
     var practice = 'Dental Office Suite'; // replaced by the practice's name once /api/nav answers
+    // DESIGN.md §5 (#289): the logo sits on a white tile in the tinted header, so it's always the light one.
     var brand = el('a', { 'class': 'tdc-brand', href: '/', 'aria-label': practice + ' — Home' }, [
-      logoImg('tdc-logo-full', '/shared/logo-horizontal.png', '/shared/logo-horizontal-dark.png', practice),
-      logoImg('tdc-logo-mark', '/shared/logo-mark.png', '/shared/logo-mark-dark.png', practice)
+      logoImg('tdc-logo-full', '/shared/logo-horizontal.png', '/shared/logo-horizontal.png', practice),
+      logoImg('tdc-logo-mark', '/shared/logo-mark.png', '/shared/logo-mark.png', practice)
     ]);
-    var title = el('p', { 'class': 'tdc-appname-title', text: document.body.getAttribute('data-module-name') || (moduleId === 'dashboard' ? 'Dental Dashboard' : '') });
+    // The module chip + name is one button: Go to… on desktop, the Switch to… sheet on phones.
+    var chip = el('span', { 'class': 'tdc-modchip', 'aria-hidden': 'true', html: icon(moduleId === 'dashboard' ? 'home' : 'grid') });
+    var title = el('span', { 'class': 'tdc-appname-title', text: document.body.getAttribute('data-module-name') || (moduleId === 'dashboard' ? 'Dental Dashboard' : '') });
+    var caret = el('span', { 'class': 'tdc-modswitch-caret', 'aria-hidden': 'true', html: icon('down') });
+    var sw = el('button', { type: 'button', 'class': 'tdc-modswitch', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [chip, title, caret]);
     var date = el('div', { 'class': 'tdc-appname-date' });
     var dateText = longDate(new Date());
     if (moduleId === 'dashboard' && location.pathname === '/') dateText += ' · ' + greeting();
     date.textContent = dateText;
-    var appname = el('div', { 'class': 'tdc-appname' }, [title, date]);
+    var appname = el('div', { 'class': 'tdc-appname' }, [sw, date]);
 
     var row1 = el('div', { 'class': 'tdc-hrow1' });
     var row2 = el('div', { 'class': 'tdc-hrow2' });
@@ -198,36 +203,7 @@
     header.appendChild(phoneBox);
     document.body.insertBefore(header, document.body.firstChild);
 
-    parts = { header: header, title: title, row1: row1, row2: row2, userBtn: userBtn, phoneBox: phoneBox, moduleId: moduleId };
-  }
-
-  // Apps list (Home, modules, Settings, other apps), used by the Apps menu and More.
-  function appsList(nav, cls) {
-    var list = el('div', { 'class': cls });
-    var cur = parts.moduleId;
-    function item(href, label, iconName, opts) {
-      opts = opts || {};
-      var a = el('a', { href: href });
-      if (opts.module) a.setAttribute('data-module', opts.module);
-      if (opts.sub) a.className = 'tdc-sub';
-      else a.appendChild(el('span', { 'class': 'tdc-swatch', html: icon(iconName) }));
-      a.appendChild(document.createTextNode(label));
-      if (opts.current) a.setAttribute('aria-current', 'page');
-      if (opts.external) { a.target = '_blank'; a.rel = 'noopener'; a.insertAdjacentHTML('beforeend', '<span class="tdc-ext">' + icon('link') + '</span>'); }
-      list.appendChild(a);
-    }
-    list.appendChild(el('h3', { text: 'Apps' }));
-    item('/', 'Home', 'home', { module: 'dashboard', current: location.pathname === '/' });
-    (nav.modules || []).forEach(function (m) {
-      item(m.href, m.name, m.icon, { module: m.id, current: m.id === cur && (m.nav || []).length < 2 });
-      if (m.id === cur) (m.nav || []).forEach(function (n) { item(n.href, n.label, null, { sub: true, current: location.pathname === n.href.replace(/\/$/, '') || location.pathname === n.href }); });
-    });
-    if (nav.settings) item('/settings', 'Settings', 'settings', { current: location.pathname.indexOf('/settings') === 0 });
-    if ((nav.links || []).length) {
-      list.appendChild(el('h3', { text: 'Other apps' }));
-      nav.links.forEach(function (l) { item(l.url, l.name, l.icon, { external: true, module: l.id }); });
-    }
-    return list;
+    parts = { header: header, title: title, chip: chip, sw: sw, row1: row1, row2: row2, userBtn: userBtn, phoneBox: phoneBox, moduleId: moduleId };
   }
 
   var openMenu = null;
@@ -280,20 +256,20 @@
       badge.innerHTML = icon('beaker') + '<span>Demo data</span>';
       badge.addEventListener('click', function () { toast('Demo Open Dental: invented patients. Nothing here reaches a real chart.'); });
       var titleRow = el('div', { 'class': 'tdc-title-row' });
-      parts.title.parentNode.insertBefore(titleRow, parts.title);
-      titleRow.appendChild(parts.title);
+      parts.sw.parentNode.insertBefore(titleRow, parts.sw);
+      titleRow.appendChild(parts.sw);
       titleRow.appendChild(badge);
     }
 
     // Row 1: Apps, user, theme, Lock, Log out
     var row1 = parts.row1;
-    var appsWrap = el('div', { 'class': 'tdc-pop' });
-    var appsBtn = withIcon(el('button', { type: 'button', 'class': 'tdc-hctl', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, ['Apps']), 'grid');
-    var appsMenu = appsList(nav, 'tdc-menu');
-    appsMenu.hidden = true;
-    appsBtn.addEventListener('click', function (e) { e.stopPropagation(); toggle(appsBtn, appsMenu); });
-    appsWrap.appendChild(appsBtn); appsWrap.appendChild(appsMenu);
-    row1.appendChild(appsWrap);
+    // DESIGN.md §5 (#289): the module bar replaces the Apps button; Settings keeps its own.
+    if (nav.settings) {
+      var setLink = withIcon(el('a', { 'class': 'tdc-hctl', href: '/settings' }, ['Settings']), 'settings');
+      if (location.pathname.indexOf('/settings') === 0) setLink.setAttribute('aria-current', 'page');
+      row1.appendChild(setLink);
+    }
+    buildSwitching(nav);
     var userLink = el('a', { 'class': 'tdc-hctl', href: '/account', title: 'My account' }, [el('span', { 'class': 'tdc-initials', text: initials(me.name) }), me.name]);
     if (location.pathname === '/account') userLink.setAttribute('aria-current', 'page');
     row1.appendChild(userLink);
@@ -312,16 +288,230 @@
     buildMore(me, nav);
   }
 
+  // ---------- Which module you're in, and switching modules (DESIGN.md §5, #289) ----------
+  // Fixed order of the module bar, Go to and the phone sheet; anything else follows.
+  var ORDER = ['dashboard', 'daysheet', 'finder', 'insurance', 'voice', 'numbers', 'lab', 'supply', 'maintenance'];
+  var SHORT = { dashboard: 'Home', daysheet: 'Daysheet', finder: 'Finder', insurance: 'Insurance', voice: 'Voice', numbers: 'Numbers', lab: 'Lab', supply: 'Supply', maintenance: 'Maint.' };
+  // Kept for this browser tab only (sessionStorage). Paths only, never a query string:
+  // patient details never go into browser storage (CONTRACT).
+  function ss(k, v) {
+    try {
+      if (v === undefined) return JSON.parse(sessionStorage.getItem('tdc:' + k) || 'null');
+      sessionStorage.setItem('tdc:' + k, JSON.stringify(v));
+    } catch (e) { return null; }
+    return null;
+  }
+  function modulesOf(nav) {
+    var list = [{ id: 'dashboard', name: 'Home', short: 'Home', icon: 'home', home: '/', nav: [] }];
+    (nav.modules || []).forEach(function (m) { list.push({ id: m.id, name: m.name, short: SHORT[m.id] || m.name, icon: m.icon, home: m.href, nav: m.nav || [] }); });
+    (nav.links || []).forEach(function (l) { if (ORDER.indexOf(l.id) >= 0) list.push({ id: l.id, name: l.name, short: SHORT[l.id] || l.name, icon: l.icon, home: l.url, nav: [], external: true }); });
+    var rank = function (m) { var i = ORDER.indexOf(m.id); return i < 0 ? 99 : i; };
+    return list.map(function (m, i) { m.i = i; return m; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
+  }
+  // "Back where you were": the page last open in that module, this tab; its home if it's the current one.
+  function hrefOf(m) {
+    if (m.external || m.id === 'dashboard' || m.id === parts.moduleId) return m.home;
+    return ss('last:' + m.id) || m.home;
+  }
+  function samePath(a, b) { return String(a || '').replace(/[?#].*$/, '').replace(/\/+$/, '') === String(b || '').replace(/[?#].*$/, '').replace(/\/+$/, ''); }
+  function rememberPage(mods) {
+    var cur = parts.moduleId, path = location.pathname;
+    if (cur !== 'dashboard') ss('last:' + cur, path);
+    var mod = mods.filter(function (m) { return m.id === cur; })[0];
+    var label = '';
+    if (cur === 'dashboard') label = path === '/' ? 'Home' : (document.title || '').split(' · ')[0];
+    else if (mod) {
+      // Only labels from the module's own manifest: a page title could hold a patient's name.
+      var n = mod.nav.filter(function (x) { return samePath(x.href, path); })[0];
+      label = n ? n.label : samePath(mod.home, path) ? mod.name : '';
+    }
+    if (!label || !mod) return;
+    var recent = (ss('recent') || []).filter(function (r) { return r.p !== path; });
+    recent.unshift({ p: path, label: label.slice(0, 60), mod: cur });
+    ss('recent', recent.slice(0, 6));
+  }
+  function goTo(m, newTab) {
+    var href = hrefOf(m);
+    if (m.external || newTab) window.open(href, '_blank', 'noopener'); else location.href = href;
+  }
+  function countBadge(id, counts) {
+    var c = counts && counts[id];
+    if (!c || id === parts.moduleId) return null;
+    return el('span', { 'class': 'tdc-modbar-count', 'data-status': c.status, text: c.value });
+  }
+  function pillLink(m, cls) {
+    var a = el('a', { 'class': cls, href: hrefOf(m), 'data-module': m.id }, [el('span', { 'class': 'tdc-modbar-icon', 'aria-hidden': 'true', html: icon(m.icon) }), el('span', { 'class': 'tdc-modbar-name', text: m.short })]);
+    if (m.external) { a.target = '_blank'; a.rel = 'noopener'; }
+    if (m.id === parts.moduleId) a.setAttribute('aria-current', 'page');
+    return a;
+  }
+  function typing(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+
+  function buildSwitching(nav) {
+    var mods = modulesOf(nav);
+    var cur = mods.filter(function (m) { return m.id === parts.moduleId; })[0];
+    if (cur && cur.id !== 'dashboard') parts.chip.innerHTML = icon(cur.icon);
+    rememberPage(mods);
+
+    // 1. Module bar, under the header (wider than 640px).
+    var bar = el('nav', { 'class': 'tdc-modbar', 'aria-label': 'Modules' });
+    var inner = el('div', { 'class': 'tdc-modbar-in' });
+    mods.forEach(function (m) { inner.appendChild(pillLink(m, 'tdc-modbar-pill')); });
+    bar.appendChild(inner);
+    parts.header.parentNode.insertBefore(bar, parts.header.nextSibling);
+
+    // 2. Go to… (Ctrl/⌘ + K, or the module name on desktop).
+    var scrim = el('div', { 'class': 'tdc-scrim tdc-goto-scrim', hidden: '' });
+    var box = el('div', { 'class': 'tdc-dialog tdc-goto', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tdc-goto-t', hidden: '' });
+    var input = el('input', { type: 'search', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'tdc-goto-list', 'aria-autocomplete': 'list', 'aria-label': 'Find a module or page', placeholder: 'Type a module or page', autocomplete: 'off', spellcheck: 'false' });
+    var list = el('ul', { 'class': 'tdc-goto-list', id: 'tdc-goto-list', role: 'listbox', 'aria-label': 'Go to' });
+    box.appendChild(el('h2', { id: 'tdc-goto-t', text: 'Go to' }));
+    box.appendChild(input);
+    box.appendChild(list);
+    box.appendChild(el('p', { 'class': 'tdc-goto-keys', html: '<kbd>↑</kbd> <kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close' }));
+    document.body.appendChild(scrim);
+    document.body.appendChild(box);
+    var items = [], active = 0, opener = null;
+    function entries() {
+      var out = [];
+      mods.forEach(function (m, i) { out.push({ group: 'Modules', text: m.name, sub: '', m: m, key: i < 9 ? 'Alt + ' + (i + 1) : '' }); });
+      mods.forEach(function (m) {
+        if (m.nav.length < 2) return;
+        m.nav.forEach(function (n) { out.push({ group: 'Pages', text: n.label, sub: m.short, m: m, href: n.href }); });
+      });
+      if (nav.settings) out.push({ group: 'Pages', text: 'Settings', sub: 'Home', m: mods[0], href: '/settings' });
+      var byId = {}; mods.forEach(function (m) { byId[m.id] = m; });
+      (ss('recent') || []).filter(function (r) { return byId[r.mod] && r.p !== location.pathname; }).slice(0, 5).forEach(function (r) {
+        out.push({ group: 'Recent', text: r.label, sub: byId[r.mod].short, m: byId[r.mod], href: r.p });
+      });
+      return out;
+    }
+    function render() {
+      var q = input.value.trim().toLowerCase();
+      list.innerHTML = '';
+      var seen = {};
+      items = entries().filter(function (e) {
+        if (q && (e.text + ' ' + e.sub).toLowerCase().indexOf(q) < 0) return false;
+        // While searching, a page listed twice (Pages and Recent) shows once.
+        var k = e.href || e.m.id;
+        if (q && seen[k]) return false;
+        seen[k] = true; return true;
+      });
+      var last = '';
+      items.forEach(function (e, i) {
+        if (e.group !== last) { list.appendChild(el('li', { 'class': 'tdc-goto-group', role: 'presentation', text: e.group })); last = e.group; }
+        var li = el('li', { 'class': 'tdc-goto-item', role: 'option', id: 'tdc-goto-' + i, 'data-module': e.m.id, 'aria-selected': 'false' }, [
+          el('span', { 'class': 'tdc-modchip tdc-modchip-sm', 'aria-hidden': 'true', html: icon(e.m.icon) }),
+          el('span', { 'class': 'tdc-goto-text', text: e.text + (e.sub ? ' · ' + e.sub : '') })
+        ]);
+        if (e.key) li.appendChild(el('kbd', { text: e.key }));
+        li.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+        li.addEventListener('click', function () { open(i); });
+        list.appendChild(li);
+      });
+      if (!items.length) list.appendChild(el('li', { 'class': 'tdc-goto-none', role: 'presentation', text: 'Nothing matches.' }));
+      setActive(0);
+    }
+    function setActive(i) {
+      if (!items.length) { input.removeAttribute('aria-activedescendant'); return; }
+      active = (i + items.length) % items.length;
+      list.querySelectorAll('[role=option]').forEach(function (o) { o.setAttribute('aria-selected', String(o.id === 'tdc-goto-' + active)); });
+      input.setAttribute('aria-activedescendant', 'tdc-goto-' + active);
+      var o = document.getElementById('tdc-goto-' + active);
+      if (o && o.scrollIntoView) o.scrollIntoView({ block: 'nearest' });
+    }
+    function open(i) {
+      var e = items[i]; if (!e) return;
+      close(false);
+      if (e.href) { if (e.m.external) window.open(e.href, '_blank', 'noopener'); else location.href = e.href; } else goTo(e.m);
+    }
+    function show() {
+      closeMenus();
+      opener = document.activeElement;
+      input.value = '';
+      render();
+      scrim.hidden = false; box.hidden = false;
+      parts.sw.setAttribute('aria-expanded', 'true');
+      input.focus();
+    }
+    function close(refocus) {
+      if (box.hidden) return;
+      scrim.hidden = true; box.hidden = true;
+      parts.sw.setAttribute('aria-expanded', 'false');
+      if (refocus !== false && opener && opener.focus) opener.focus();
+    }
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); open(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); } // focus stays in the dialog
+    });
+    scrim.addEventListener('click', function () { close(); });
+
+    // 3. Phones: "Switch to…" sheet.
+    var sScrim = el('div', { 'class': 'tdc-more-scrim tdc-modsheet-scrim', hidden: '' });
+    var sheet = el('div', { 'class': 'tdc-modsheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tdc-modsheet-t', hidden: '' });
+    sheet.appendChild(el('h2', { id: 'tdc-modsheet-t', text: 'Switch to…' }));
+    var grid = el('div', { 'class': 'tdc-modsheet-grid' });
+    mods.forEach(function (m) { grid.appendChild(pillLink(m, 'tdc-modsheet-tile')); });
+    sheet.appendChild(grid);
+    document.body.appendChild(sScrim);
+    document.body.appendChild(sheet);
+    sScrim.addEventListener('click', closeMenus);
+
+    parts.sw.setAttribute('aria-label', parts.title.textContent + ', switch module');
+    parts.sw.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (isPhone()) toggle(parts.sw, sheet, sScrim); else show();
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (box.hidden) show(); else close();
+        return;
+      }
+      if (e.key === 'Escape' && !box.hidden) { close(); return; }
+      // Alt + 1 … 9, in the bar's order; never while typing in a field.
+      var d = /^Digit([1-9])$/.exec(e.code || '');
+      if (e.altKey && !e.ctrlKey && !e.metaKey && d && !typing(e.target) && box.hidden) {
+        var m = mods[Number(d[1]) - 1];
+        if (m) { e.preventDefault(); goTo(m); }
+      }
+    });
+
+    // Counts on the other modules' pills (their red or amber tile).
+    getJson('/api/counts').then(function (r) {
+      document.querySelectorAll('.tdc-modbar-pill, .tdc-modsheet-tile').forEach(function (a) {
+        var b = countBadge(a.getAttribute('data-module'), r.counts);
+        if (b) {
+          a.appendChild(b);
+          a.setAttribute('aria-label', a.textContent.replace(b.textContent, '').trim() + ', ' + b.textContent + (b.getAttribute('data-status') === 'alert' ? ' need attention' : ' to check'));
+        }
+      });
+    }).catch(function () {});
+    parts.goto = { show: show, close: close };
+  }
+
   // ---------- Phone: bottom tab bar + More sheet ----------
   function buildMore(me, nav) {
     var scrim = el('div', { 'class': 'tdc-more-scrim', hidden: '' });
     var sheet = el('div', { 'class': 'tdc-more-sheet', role: 'dialog', 'aria-label': 'More', hidden: '' });
     var actionsSlot = el('div', { 'class': 'tdc-more-actions' });
     sheet.appendChild(actionsSlot);
-    sheet.appendChild(appsList(nav, 'tdc-more-list'));
+    if ((nav.links || []).some(function (l) { return ORDER.indexOf(l.id) < 0; })) {
+      var others = el('div', { 'class': 'tdc-more-list' });
+      others.appendChild(el('h3', { text: 'Other apps' }));
+      nav.links.filter(function (l) { return ORDER.indexOf(l.id) < 0; }).forEach(function (l) {
+        others.appendChild(withIcon(el('a', { href: l.url, target: '_blank', rel: 'noopener' }, [l.name]), l.icon));
+      });
+      sheet.appendChild(others);
+    }
     var acct = el('div', { 'class': 'tdc-more-list' });
     acct.appendChild(el('h3', { text: me.name }));
     acct.appendChild(withIcon(el('a', { href: '/account' }, ['My account']), 'user'));
+    if (nav.settings) acct.appendChild(withIcon(el('a', { href: '/settings' }, ['Settings']), 'settings'));
     var t = withIcon(el('button', { type: 'button' }, ['Light / dark theme']), 'moon');
     t.addEventListener('click', toggleTheme);
     acct.appendChild(t);

@@ -696,3 +696,76 @@ fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
   .tdc-od-chooser:has(input[value=demo]:checked):not([data-current=demo]) .tdc-od-go[data-for=demo],
   .tdc-od-chooser:has(input[value=real]:checked):not([data-current=real]) .tdc-od-go[data-for=real] { display: inline-flex; }
 }
+
+/* ===== Which module you're in, and switching modules (DESIGN.md §5, Ryan 2026-12-02, #289) ===== */
+/* Colour band: the module's soft tint, an 8px accent bar on top; the 4px page-colour line stays at the bottom. */
+.tdc-header { background: var(--tdc-accent-soft); border-top: 8px solid var(--tdc-accent); }
+.tdc-brand { background: #FFFFFF; border-radius: 12px; padding: 6px 12px; justify-self: start; max-width: 100%; box-sizing: border-box; }
+.tdc-logo-full { height: 52px; }
+/* The chip + name: one button (Go to… on desktop, Switch to… on phones). */
+.tdc-modswitch { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; padding: 2px 6px 2px 0; margin: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tdc-modswitch:focus-visible { outline: 2px solid var(--tdc-accent); outline-offset: 3px; }
+.tdc-modswitch:hover .tdc-appname-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.tdc-appname-title { color: var(--tdc-accent-ink); }
+.tdc-modchip { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--tdc-accent); color: #FFFFFF; }
+.tdc-modchip svg { width: 24px; height: 24px; stroke: currentColor; }
+.tdc-modchip-sm { width: 28px; height: 28px; border-radius: 8px; }
+.tdc-modchip-sm svg { width: 17px; height: 17px; }
+.tdc-modswitch-caret { display: none; }
+.tdc-modswitch-caret svg { width: 18px; height: 18px; }
+.tdc-appname-date { color: var(--tdc-ink); }
+
+/* Module bar (wider than 640px): white strip under the header, pills in a fixed order, wraps. */
+.tdc-modbar { background: var(--tdc-surface); border-bottom: 1px solid var(--tdc-line); }
+.tdc-modbar-in { max-width: var(--tdc-width); margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px; box-sizing: border-box; }
+.tdc-modbar-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tdc-line); background: var(--tdc-surface); color: var(--tdc-ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+.tdc-modbar-pill:hover { border-color: var(--tdc-accent); background: var(--tdc-accent-soft); }
+.tdc-modbar-pill:focus-visible, .tdc-modsheet-tile:focus-visible { outline: 2px solid var(--tdc-accent); outline-offset: 2px; }
+.tdc-modbar-icon { display: inline-flex; color: var(--tdc-accent-ink); }
+.tdc-modbar-icon svg { width: 18px; height: 18px; stroke: currentColor; }
+.tdc-modbar-pill[aria-current="page"] { background: var(--tdc-accent); border-color: var(--tdc-accent); color: #FFFFFF; }
+.tdc-modbar-pill[aria-current="page"] .tdc-modbar-icon { color: #FFFFFF; }
+.tdc-modbar-count { font-family: var(--tdc-font-mono); font-size: 12px; font-weight: 700; line-height: 1; min-width: 12px; padding: 3px 6px; border-radius: 999px; text-align: center; background: var(--tdc-alert); color: #FFFFFF; }
+.tdc-modbar-count[data-status="warn"] { background: var(--tdc-warn-soft); color: var(--tdc-ink); box-shadow: inset 0 0 0 1px var(--tdc-warn); }
+@media (pointer: coarse) { .tdc-modbar-pill { min-height: 44px; } }
+@media (max-width: 640px) { .tdc-modbar { display: none; } }
+@media print { .tdc-modbar, .tdc-goto, .tdc-modsheet { display: none !important; } }
+
+/* Go to… (Ctrl/⌘ + K). */
+.tdc-goto-scrim { position: fixed; inset: 0; z-index: 90; }
+.tdc-goto { position: fixed; z-index: 91; top: 10vh; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); max-height: 76vh; display: flex; flex-direction: column; padding: 18px 18px 12px; box-sizing: border-box; }
+.tdc-goto[hidden], .tdc-goto-scrim[hidden], .tdc-modsheet[hidden] { display: none; }
+.tdc-goto h2 { margin: 0 0 10px; font-size: 22px; }
+.tdc-goto input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.tdc-goto-list { list-style: none; margin: 10px 0 0; padding: 0; overflow-y: auto; min-height: 0; }
+.tdc-goto-group { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tdc-muted); margin: 10px 8px 4px; }
+.tdc-goto-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: 10px; cursor: pointer; }
+.tdc-goto-item[aria-selected="true"] { background: var(--tdc-accent-soft); box-shadow: inset 0 0 0 2px var(--tdc-accent); }
+.tdc-goto-text { flex: 1; min-width: 0; }
+.tdc-goto kbd { font-family: var(--tdc-font-mono); font-size: 12px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--tdc-line); background: var(--tdc-sunk); color: var(--tdc-ink); white-space: nowrap; }
+.tdc-goto-none { padding: 12px 8px; color: var(--tdc-muted); }
+.tdc-goto-keys { margin: 10px 0 0; font-size: 13px; color: var(--tdc-muted); }
+
+/* Phones: Switch to… sheet, a 3-column grid of module tiles. */
+.tdc-modsheet { position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow-y: auto; background: var(--tdc-surface); color: var(--tdc-ink); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .25); padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.tdc-modsheet h2 { margin: 0 4px 12px; font-size: 20px; }
+.tdc-modsheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tdc-modsheet-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 4px; border-radius: 14px; background: var(--tdc-accent-soft); color: var(--tdc-ink); font-weight: 600; font-size: 14px; text-align: center; text-decoration: none; }
+.tdc-modsheet-tile .tdc-modbar-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--tdc-accent); color: #FFFFFF; }
+.tdc-modsheet-tile[aria-current="page"] { background: var(--tdc-accent); color: #FFFFFF; }
+.tdc-modsheet-tile .tdc-modbar-count { position: absolute; top: 6px; right: 6px; }
+
+@media (max-width: 640px) {
+  .tdc-modchip { width: 32px; height: 32px; border-radius: 8px; }
+  .tdc-modchip svg { width: 19px; height: 19px; }
+  .tdc-modswitch { gap: 8px; }
+  .tdc-modswitch-caret { display: inline-flex; color: var(--tdc-accent-ink); }
+  .tdc-brand { padding: 4px 6px; border-radius: 10px; }
+}
+
+/* Dark: the chip and current pill use the dark accent with a near-black icon, as buttons do. */
+:root[data-theme="dark"] :is(.tdc-modchip, .tdc-modbar-pill[aria-current="page"], .tdc-modbar-pill[aria-current="page"] .tdc-modbar-icon, .tdc-modsheet-tile[aria-current="page"], .tdc-modsheet-tile .tdc-modbar-icon) { color: #11191C; }
+:root[data-theme="dark"] .tdc-appname-date { color: var(--tdc-ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.tdc-modchip, .tdc-modbar-pill[aria-current="page"], .tdc-modbar-pill[aria-current="page"] .tdc-modbar-icon, .tdc-modsheet-tile[aria-current="page"], .tdc-modsheet-tile .tdc-modbar-icon) { color: #11191C; }
+}
