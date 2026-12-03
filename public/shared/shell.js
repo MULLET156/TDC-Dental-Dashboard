@@ -289,7 +289,9 @@
   }
 
   // ---------- Which module you're in, and switching modules (DESIGN.md §5, #289) ----------
-  // Fixed order of the module bar, Go to and the phone sheet; anything else follows.
+  // The office's module order comes from /api/nav (Settings → Modules); this is the standard one,
+  // used until it answers. A module's Alt number is its place in the order (Home 1), so it never
+  // moves when another module is switched on or off.
   var ORDER = ['dashboard', 'daysheet', 'finder', 'insurance', 'voice', 'numbers', 'lab', 'supply', 'maintenance'];
   var SHORT = { dashboard: 'Home', daysheet: 'Daysheet', finder: 'Finder', insurance: 'Insurance', voice: 'Voice', numbers: 'Numbers', lab: 'Lab', supply: 'Supply', maintenance: 'Maint.' };
   // Kept for this browser tab only (sessionStorage). Paths only, never a query string:
@@ -305,8 +307,14 @@
     var list = [{ id: 'dashboard', name: 'Home', short: 'Home', icon: 'home', home: '/', nav: [] }];
     (nav.modules || []).forEach(function (m) { list.push({ id: m.id, name: m.name, short: SHORT[m.id] || m.name, icon: m.icon, home: m.href, nav: m.nav || [] }); });
     (nav.links || []).forEach(function (l) { if (ORDER.indexOf(l.id) >= 0) list.push({ id: l.id, name: l.name, short: SHORT[l.id] || l.name, icon: l.icon, home: l.url, nav: [], external: true }); });
-    var rank = function (m) { var i = ORDER.indexOf(m.id); return i < 0 ? 99 : i; };
-    return list.map(function (m, i) { m.i = i; return m; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
+    var order = nav.order || ORDER;
+    var rank = function (m) { var i = order.indexOf(m.id); return i < 0 ? 99 : i; };
+    return list.map(function (m, i) {
+      m.i = i;
+      var r = order.indexOf(m.id);
+      m.alt = r >= 0 && r < 9 ? r + 1 : 0;
+      return m;
+    }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
   }
   // "Back where you were": the page last open in that module, this tab; its home if it's the current one.
   function hrefOf(m) {
@@ -374,7 +382,7 @@
     var items = [], active = 0, opener = null;
     function entries() {
       var out = [];
-      mods.forEach(function (m, i) { out.push({ group: 'Modules', text: m.name, sub: '', m: m, key: i < 9 ? 'Alt + ' + (i + 1) : '' }); });
+      mods.forEach(function (m) { out.push({ group: 'Modules', text: m.name, sub: '', m: m, key: m.alt ? 'Alt + ' + m.alt : '' }); });
       mods.forEach(function (m) {
         if (m.nav.length < 2) return;
         m.nav.forEach(function (n) { out.push({ group: 'Pages', text: n.label, sub: m.short, m: m, href: n.href }); });
@@ -476,7 +484,7 @@
       // Alt + 1 … 9, in the bar's order; never while typing in a field.
       var d = /^Digit([1-9])$/.exec(e.code || '');
       if (e.altKey && !e.ctrlKey && !e.metaKey && d && !typing(e.target) && box.hidden) {
-        var m = mods[Number(d[1]) - 1];
+        var m = mods.filter(function (x) { return x.alt === Number(d[1]); })[0];
         if (m) { e.preventDefault(); goTo(m); }
       }
     });

@@ -608,3 +608,14 @@ fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
 /* A pressed button that's working (Ryan, 2026-12-02), and the note on a page that refreshes itself. */
 .tdc-working { cursor: progress; opacity: .8; }
 .tdc-autorefresh { font-size: 13px; margin: 8px 0 0; }
+
+/* Settings → Modules: order and Alt shortcuts (DESIGN.md §5, Ryan 2026-12-02). */
+.tdc-order { list-style: none; margin: 12px 0 16px; padding: 0; }
+.tdc-order li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--tdc-line); }
+.tdc-order li:first-child { border-top: 0; }
+.tdc-order-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; flex-wrap: wrap; }
+.tdc-order kbd { font-family: var(--tdc-font-mono); font-size: 12px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--tdc-line); background: var(--tdc-sunk); color: var(--tdc-ink); white-space: nowrap; }
+.tdc-order-btns { display: flex; gap: 6px; min-width: 0; }
+.tdc-order-btns .tdc-btn { min-height: 36px; padding: 0 12px; }
+@media (pointer: coarse) { .tdc-order-btns .tdc-btn { min-height: 44px; } }
+@media (max-width: 640px) { .tdc-order li { grid-template-columns: minmax(0, 1fr) auto; } .tdc-order-btns { grid-column: 1 / -1; } }
