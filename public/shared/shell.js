@@ -361,12 +361,13 @@
     if (cur && cur.id !== 'dashboard') parts.chip.innerHTML = icon(cur.icon);
     rememberPage(mods);
 
-    // 1. Module bar, under the header (wider than 640px).
+    // 1. Module bar at the very top of the page, above the header (Ryan, 2026-12-03; wider than
+    // 640px). It scrolls away; the header stays pinned as before.
     var bar = el('nav', { 'class': 'tdc-modbar', 'aria-label': 'Modules' });
     var inner = el('div', { 'class': 'tdc-modbar-in' });
     mods.forEach(function (m) { inner.appendChild(pillLink(m, 'tdc-modbar-pill')); });
     bar.appendChild(inner);
-    parts.header.parentNode.insertBefore(bar, parts.header.nextSibling);
+    parts.header.parentNode.insertBefore(bar, parts.header);
 
     // 2. Go to… (Ctrl/⌘ + K, or the module name on desktop).
     var scrim = el('div', { 'class': 'tdc-scrim tdc-goto-scrim', hidden: '' });

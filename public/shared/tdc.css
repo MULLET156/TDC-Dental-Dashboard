@@ -715,7 +715,7 @@ fieldset.tdc-choices { border: 0; padding: 0; margin: 12px 0; min-width: 0; }
 .tdc-modswitch-caret svg { width: 18px; height: 18px; }
 .tdc-appname-date { color: var(--tdc-ink); }
 
-/* Module bar (wider than 640px): white strip under the header, pills in a fixed order, wraps. */
+/* Module bar (wider than 640px): white strip at the very top, above the header (Ryan, 2026-12-03); pills in the office order, wraps. */
 .tdc-modbar { background: var(--tdc-surface); border-bottom: 1px solid var(--tdc-line); }
 .tdc-modbar-in { max-width: var(--tdc-width); margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px; box-sizing: border-box; }
 .tdc-modbar-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tdc-line); background: var(--tdc-surface); color: var(--tdc-ink); font-weight: 600; font-size: 14px; text-decoration: none; }
