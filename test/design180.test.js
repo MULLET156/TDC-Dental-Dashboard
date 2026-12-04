@@ -26,7 +26,14 @@ test('app name never cut off at 1100px+: full-width column, buttons wrap, short 
   const css = read('public/shared/tdc.css');
   const wide = css.slice(css.indexOf('@media (min-width: 1100px) {'));
   assert.match(wide, /\.tdc-header-in \{ grid-template-columns: 240px max-content minmax\(0, 1fr\); \}/);
-  assert.match(wide, /\.tdc-appname-title \{ overflow: visible; text-overflow: clip; \}/);
+  assert.match(wide, /\.tdc-appname \{ flex: none; \}/); // #322: the name takes its full width; buttons wrap
   assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1279px\) \{\s*\.tdc-hbtn\[data-short\] \{ font-size: 0; \}\s*\.tdc-hbtn\[data-short\]::after \{ content: attr\(data-short\)/);
   assert.match(css, /\.tdc-hrow1, \.tdc-hrow2, \.tdc-actions \{ display: flex; flex-wrap: wrap;/);
+});
+
+test('#322: the app name has no "…" or hidden overflow in any rule (DESIGN.md §5 Header)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'shared', 'tdc.css'), 'utf8');
+  for (const m of css.matchAll(/[^{}]*\.tdc-appname-title[^{}]*\{([^}]*)\}/g)) {
+    assert.ok(!/text-overflow:\s*ellipsis/.test(m[1]) && !/overflow(-x)?:\s*hidden/.test(m[1]), 'cut-off rule: ' + m[0].trim().slice(0, 120));
+  }
 });

@@ -224,3 +224,11 @@ test('request logs have no query strings or bodies', async (t) => {
   assert.deepEqual(Object.keys(line).sort(), ['method', 'ms', 'path', 'status', 'time', 'user']);
   assert.equal(line.user, 'owner1');
 });
+
+test('#66: the microphone is allowed on the suite\'s own pages (Voice Charting speech trial)', async (t) => {
+  const ctx = await startAll();
+  t.after(() => ctx.close());
+  const r = await ctx.req('GET', '/login');
+  assert.match(r.headers['permissions-policy'], /(^|, )microphone=\(self\)/);
+  assert.match(r.headers['content-security-policy'], /media-src 'self' blob:/);
+});

@@ -231,7 +231,7 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
 .tdc-logo-full { height: 64px; }
 .tdc-logo-mark { height: 44px; display: none !important; }
 .tdc-appname { min-width: 0; }
-.tdc-appname-title { font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 800; font-size: 28px; line-height: 1.15; margin: 0; color: var(--tdc-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tdc-appname-title { font-family: var(--tdc-font-head); font-stretch: 80%; font-weight: 800; font-size: 28px; line-height: 1.15; margin: 0; color: var(--tdc-navy); white-space: nowrap; }
 .tdc-appname-date { font-family: var(--tdc-font-mono); font-size: 13px; color: var(--tdc-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tdc-hright { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
 .tdc-hrow1, .tdc-hrow2, .tdc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
@@ -636,7 +636,6 @@ a.tdc-row-link:hover { background: var(--tdc-sunk); }
 @media (min-width: 1100px) {
   .tdc-header-in { grid-template-columns: 240px max-content minmax(0, 1fr); }
   .tdc-appname { flex: none; }
-  .tdc-appname-title { overflow: visible; text-overflow: clip; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
   .tdc-hbtn[data-short] { font-size: 0; }
