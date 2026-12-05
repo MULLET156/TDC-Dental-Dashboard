@@ -61,6 +61,8 @@ test('module pages come back with the Dashboard security headers; module cookies
   assert.equal(red.status, 302);
   assert.equal(red.headers.location, '/m/hello/echo', 'module-relative redirect gets the /m/<id> prefix');
   assert.equal(red.headers['set-cookie'], undefined);
+  const other = await ctx.req('GET', '/m/hello/redirect-other', { cookie });
+  assert.equal(other.headers.location, '/m/other/?from=hello', 'a redirect to another module (/m/<id>/) is kept as it is');
 });
 
 test('POST form goes through (with Origin) and is refused without it', async (t) => {
