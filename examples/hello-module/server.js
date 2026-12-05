@@ -197,6 +197,9 @@ ${said ? `<div class="tdc-msg tdc-msg-ok">You said: ${esc(said)}</div>` : ''}
     if (p === '/api/headers' && req.method === 'GET') {
       return json(res, 200, { url: req.url, headers: req.headers });
     }
+    if (p === '/redirect-other' && req.method === 'GET') {
+      res.writeHead(302, { Location: '/m/other/?from=hello' }); res.end(); return undefined;
+    }
     if (p === '/redirect-me' && req.method === 'GET') {
       res.writeHead(302, { Location: '/echo', 'Set-Cookie': 'module=1; Path=/' }); res.end(); return undefined;
     }
