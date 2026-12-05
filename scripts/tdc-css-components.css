@@ -254,7 +254,7 @@ html .tdc-gh[data-status] { --gc: var(--s); --gc-soft: var(--s-soft); }
 .tdc-msg-info { background: var(--tdc-info-soft); color: var(--tdc-info); border-color: var(--tdc-info); }
 
 /* ---------- Tables ---------- */
-.tdc-table-wrap { overflow-x: auto; }
+.tdc-table-wrap { overflow-x: auto; position: relative; } /* relative: hidden screen-reader text inside a table stays inside the scroll box (phones) */
 .tdc-table { width: 100%; border-collapse: collapse; background: var(--tdc-surface); }
 .tdc-table th, .tdc-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--tdc-line); vertical-align: middle; }
 .tdc-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--tdc-muted); font-weight: 700; }
