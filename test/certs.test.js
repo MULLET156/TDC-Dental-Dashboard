@@ -140,3 +140,93 @@ test('ACME client: a wrong DNS value is refused', async (t) => {
     waitForDns: async () => {}, pollWaitMs: 1,
   }), /too long/);
 });
+
+// ---------- Settings → Office address: Cloudflare DNS + Let's Encrypt (lib/publiccert.js) ----------
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const publicCert = require('../lib/publiccert');
+
+const GOOD_TOKEN = 'good-token-abcdefghijklmnop';
+function fakeCloudflare(fakeAcme) {
+  const recs = []; let id = 0; const calls = [];
+  const fetchImpl = async (url, opts = {}) => {
+    if (!String(url).startsWith('https://api.cloudflare.com')) return fetch(url, opts);
+    const u = new URL(url);
+    calls.push(`${opts.method} ${u.pathname}`);
+    const reply = (status, result, success = true) => new Response(JSON.stringify({ success, result, errors: success ? [] : [{ message: 'nope' }] }), { status });
+    if (opts.headers.Authorization !== `Bearer ${GOOD_TOKEN}`) return reply(403, null, false);
+    if (u.pathname === '/client/v4/zones') return reply(200, u.searchParams.get('name') === 'example.com' ? [{ id: 'z1', name: 'example.com' }] : []);
+    const m = u.pathname.match(/^\/client\/v4\/zones\/z1\/dns_records(?:\/(\w+))?$/);
+    if (!m) return reply(404, null, false);
+    if (opts.method === 'GET') return reply(200, recs.filter((r) => r.type === u.searchParams.get('type') && r.name === u.searchParams.get('name')));
+    if (opts.method === 'POST') { const b = JSON.parse(opts.body); const r = { ...b, id: `r${++id}` }; recs.push(r); if (b.type === 'TXT') fakeAcme.state.txt = b.content; return reply(200, r); }
+    if (opts.method === 'PUT') { const i = recs.findIndex((r) => r.id === m[1]); recs[i] = { ...JSON.parse(opts.body), id: m[1] }; return reply(200, recs[i]); }
+    if (opts.method === 'DELETE') { const i = recs.findIndex((r) => r.id === m[1]); recs.splice(i, 1); return reply(200, { id: m[1] }); }
+    return reply(405, null, false);
+  };
+  return { recs, calls, fetchImpl };
+}
+
+test('office address: Cloudflare record + Let\'s Encrypt certificate, token never in the state file', async (t) => {
+  const fake = fakeAcmeServer();
+  const dir = await fake.start();
+  t.after(() => fake.stop());
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-addr-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dataDir = path.join(root, 'data'); const certsDir = path.join(root, 'certs');
+  const cf = fakeCloudflare(fake);
+  const opts = { dataDir, certsDir, fetchImpl: cf.fetchImpl, directoryUrl: dir, waitForDns: async () => {}, pollWaitMs: 5 };
+
+  assert.throws(() => publicCert.saveSettings(dataDir, { name: 'office', ip: '192.168.1.200', token: GOOD_TOKEN }), /full name/);
+  assert.throws(() => publicCert.saveSettings(dataDir, { name: 'office.example.com', ip: 'server', token: GOOD_TOKEN }), /office-network address/);
+  assert.throws(() => publicCert.saveSettings(dataDir, { name: 'office.example.com', ip: '192.168.1.200', token: '' }), /Paste the Cloudflare token/);
+  publicCert.saveSettings(dataDir, { name: 'Office.Example.com', ip: '192.168.1.200', email: '', token: GOOD_TOKEN });
+  assert.equal(publicCert.activeFiles(dataDir, certsDir), null, 'no certificate yet: the office certificate stays in use');
+
+  const r = await publicCert.run({ ...opts, force: true });
+  assert.equal(r.ok, true, r.message);
+  const a = cf.recs.find((x) => x.type === 'A');
+  assert.deepEqual([a.name, a.content, a.proxied], ['office.example.com', '192.168.1.200', false]);
+  assert.equal(cf.recs.filter((x) => x.type === 'TXT').length, 0, 'the check record is removed afterwards');
+  const act = publicCert.activeFiles(dataDir, certsDir);
+  assert.equal(act.name, 'office.example.com');
+  assert.ok(new crypto.X509Certificate(fs.readFileSync(act.certFile)).checkHost('office.example.com'));
+
+  const stateText = fs.readFileSync(path.join(dataDir, 'acme', 'public.json'), 'utf8');
+  assert.ok(!stateText.includes(GOOD_TOKEN), 'the token is not in public.json');
+  if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(dataDir, 'acme', 'cloudflare.token')).mode & 0o777, 0o600);
+  const st = publicCert.status(dataDir, certsDir);
+  assert.equal(st.tokenSet, true); assert.equal(st.last.ok, true);
+  assert.ok(!JSON.stringify(st).includes(GOOD_TOKEN), 'Settings never sees the token');
+
+  // Next day: nothing to do (the fake would issue a new one if asked).
+  const again = await publicCert.run(opts);
+  assert.match(again.message, /good for \d+ more days/);
+
+  // A new address moves the record; an empty token keeps the saved one.
+  publicCert.saveSettings(dataDir, { name: 'office.example.com', ip: '192.168.1.50', token: '' });
+  await publicCert.run(opts);
+  assert.equal(cf.recs.filter((x) => x.type === 'A').length, 1);
+  assert.equal(cf.recs.find((x) => x.type === 'A').content, '192.168.1.50');
+
+  // A token Cloudflare refuses: a plain message, nothing thrown, the certificate stays.
+  publicCert.saveSettings(dataDir, { name: 'office.example.com', ip: '192.168.1.50', token: 'bad-token-abcdefghijklmnopq' });
+  const bad = await publicCert.run({ ...opts, force: true });
+  assert.equal(bad.ok, false); assert.match(bad.message, /did not accept the token/);
+  assert.ok(publicCert.activeFiles(dataDir, certsDir), 'the good certificate keeps being served');
+
+  publicCert.clear(dataDir, certsDir);
+  assert.equal(publicCert.activeFiles(dataDir, certsDir), null);
+  assert.equal(publicCert.status(dataDir, certsDir).tokenSet, false);
+});
+
+test('office address: a name in a domain the token can\'t edit says so', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-addr-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cf = fakeCloudflare({ state: {} });
+  publicCert.saveSettings(root, { name: 'office.other.org', ip: '10.0.0.5', token: GOOD_TOKEN });
+  const r = await publicCert.run({ dataDir: root, certsDir: root, fetchImpl: cf.fetchImpl, directoryUrl: 'http://127.0.0.1:9/none' });
+  assert.equal(r.ok, false);
+  assert.match(r.message, /None of the domains this token can edit hold office\.other\.org/);
+});

@@ -1,18 +1,37 @@
 # The office HTTPS certificate (Let's Encrypt)
 
-**When:** whenever the office wants a certificate every browser trusts without installing anything. Until the steps below are done, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4).
+**When:** whenever the office wants a certificate every browser trusts without installing anything. Until then, the Dashboard on the TrueNAS box uses the office's own certificate (`OFFICE_CERT=on`, [truenas.md](truenas.md) step 4), which each device trusts once.
 
-**Why:** browsers only allow the microphone (for Voice Charting) on a secure `https://` page with a certificate they trust. We use a free certificate from **Let's Encrypt** for a name like `office.toledodentalcare.com`. Staff devices need nothing installed: they open the link and log in.
+**Why:** browsers only allow the microphone (Voice Charting's office mic) on a secure `https://` page with a certificate they trust. A free **Let's Encrypt** certificate for a name like `office.example.com` needs nothing installed on staff devices.
 
-**How it works, in one paragraph:** Let's Encrypt has to see proof that you control `toledodentalcare.com`. Instead of opening the office server to the internet, the Dashboard proves it through **DNS** (the "DNS-01 challenge"): it publishes a short-lived secret code in a DNS record, Let's Encrypt checks the record, and issues the certificate. The certificate lasts 90 days, and the Dashboard renews it by itself about 30 days before it runs out.
+## The easy way: Settings → Office address (Cloudflare)
 
-To make that renewal hands-free, we use a small free service called **acme-dns**. You add **one** DNS record at GoDaddy, one time, that hands over *only* the certificate check for the office name to acme-dns. Nothing else about your domain or website changes.
+Since Dashboard 0.25.0, this is done in the browser. You need a domain whose DNS is at **Cloudflare** (the free plan is fine). It can be the practice's main domain or a second one bought at Cloudflare just for this (Ryan's choice, 2026-12-05).
 
-> **Ryan's choice (2026-11-17): move the domain's DNS to Cloudflare** (free plan, DNS only) **before going live.** The Dashboard will then get and renew its certificate through Cloudflare's DNS API, so we don't rely on the public acme-dns service. Notes:
-> - **DNS only.** The website, email and other hosting stay where they are. All existing GoDaddy DNS records get re-created at Cloudflare first; nothing should change for visitors.
-> - **Outside use (updated 2026-11-27, PLAN.md):** later, a Cloudflare Tunnel to the Dashboard only, behind Cloudflare Access ([truenas.md](truenas.md)). Keep in mind that pages then pass through Cloudflare, which signs a HIPAA BAA only on its Enterprise plan; check that before patient pages are used from outside. The certificate below is for office browsers either way.
-> - **To do before switching:** add a Cloudflare DNS provider to the Dashboard's certificate helper (`lib/acme.js`, with a Cloudflare API token limited to editing this one zone's DNS, kept in `data/`, never in the repo), then update the steps below. Until then, the acme-dns steps below still work.
+1. **Make a Cloudflare token** that can only edit that domain's DNS: dash.cloudflare.com → **My Profile** → **API Tokens** → **Create Token** → template **Edit zone DNS** → **Zone Resources: Specific zone**, your domain → **Continue to summary** → **Create Token**. Copy it (Cloudflare shows it once).
+2. **Give the server a fixed office address**: a DHCP reservation in the router, e.g. `192.168.1.200` (see Step 1 below).
+3. In the Dashboard: **Settings → Office address**. Fill in:
+   - the name, e.g. `office.example.com`;
+   - this server's office address (filled in for you when you opened the Dashboard by its address);
+   - the token;
+   - optionally an e-mail for Let's Encrypt notices.
+   Then **Save and get the certificate**.
+4. Wait 1 to 5 minutes; the page updates by itself. When it says **In use**, open `https://office.example.com:3443` on every device from now on.
+
+What the Dashboard does:
+- It keeps an **A record** (the name → the office address, DNS only, never proxied), so the name works only inside the office.
+- It proves the domain to Let's Encrypt with a short-lived **TXT record** that it removes afterwards. The server is never opened to the internet.
+- It renews by itself every day it has 30 days or fewer left, and switches to the new certificate without a restart.
+- It keeps the token in `data/acme/cloudflare.token` (only the Dashboard can read it). It never shows the token again and never logs it.
+- **Stop using it** goes back to the office certificate.
+
+**Outside use (later, PLAN.md):** a Cloudflare Tunnel to the Dashboard only, behind Cloudflare Access ([truenas.md](truenas.md)). Pages then pass through Cloudflare, which signs a HIPAA BAA only on its Enterprise plan; check that before patient pages are used from outside.
+
+**Some routers refuse DNS answers that point to an office address** (called "DNS rebinding protection"). If `office.example.com` doesn't open inside the office but the IP address does, allow the domain in the router's DNS settings, or ask whoever manages the network.
+
 ---
+
+The older ways below (acme-dns with GoDaddy, or the command-line helper) still work, but the Settings page above is the one to use.
 
 ## What you need
 

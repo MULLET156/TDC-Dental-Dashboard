@@ -80,7 +80,14 @@ function fail(text) {
   process.exit(1);
 }
 
+// Settings → Office address (lib/publiccert.js): once there is a good Let's Encrypt
+// certificate for the practice's own name, serve it instead of the files above.
+const publicCert = require('./lib/publiccert');
+const baseCert = () => ({ certFile, keyFile });
+function servedCert() { return (tls && publicCert.activeFiles(dataDir, certsDir)) || baseCert(); }
+
 function readTls() {
+  const { certFile, keyFile } = servedCert();
   try { return { cert: fs.readFileSync(certFile), key: fs.readFileSync(keyFile) }; } catch {
     fail(`the HTTPS certificate files were not found:\n  ${certFile}\n  ${keyFile}\n` +
       'For testing on this computer, run:  node scripts/make-dev-cert.js\n' +
@@ -103,8 +110,9 @@ const app = createApp({
   certInfo: () => {
     if (!tls) return { kind: env.TRUST_PROXY === '1' ? 'Provided by the hosting company' : 'Off (HTTP only)', validTo: null };
     try {
-      const c = new (require('node:crypto').X509Certificate)(fs.readFileSync(certFile));
-      const kind = officeCert ? 'Office certificate (trusted once per device)' : env.ACME_DOMAIN ? "Let's Encrypt" : 'Certificate';
+      const served = servedCert();
+      const c = new (require('node:crypto').X509Certificate)(fs.readFileSync(served.certFile));
+      const kind = served.name ? `Let's Encrypt (${served.name})` : officeCert ? 'Office certificate (trusted once per device)' : env.ACME_DOMAIN ? "Let's Encrypt" : 'Certificate';
       return { kind, validTo: new Date(c.validTo).toISOString() };
     } catch { return { kind: 'Certificate missing', validTo: null }; }
   },
@@ -117,15 +125,18 @@ const app = createApp({
 let server;
 if (tls) {
   server = https.createServer({ ...readTls(), minVersion: 'TLSv1.2' }, app.handler);
-  // Pick up a renewed certificate without a restart.
-  let stamp = fileStamp(certFile);
+  // Pick up a renewed certificate (or the office address's first one) without a restart.
+  const stampNow = () => { const f = servedCert().certFile; return `${f}|${fileStamp(f)}`; };
+  let stamp = stampNow();
+  app.onCertificate = () => { const s = stampNow(); if (s !== stamp) { try { server.setSecureContext({ ...readTls(), minVersion: 'TLSv1.2' }); stamp = s; console.log(JSON.stringify({ time: new Date().toISOString(), event: 'certificate-reloaded' })); } catch (e) { console.error('Certificate reload failed:', e.message); } } };
   setInterval(() => {
-    const s = fileStamp(certFile);
+    const s = stampNow();
     if (s && s !== stamp) {
       try { server.setSecureContext({ ...readTls(), minVersion: 'TLSv1.2' }); stamp = s; console.log(JSON.stringify({ time: new Date().toISOString(), event: 'certificate-reloaded' })); } catch (e) { console.error('Certificate reload failed:', e.message); }
     }
   }, 60 * 60 * 1000).unref();
   if (env.ACME_DOMAIN) require('./lib/renew').scheduleRenewal({ root: ROOT, env, certFile, keyFile });
+  publicCert.scheduleRenewal({ dataDir, certsDir, log: (m) => { console.log(JSON.stringify({ time: new Date().toISOString(), event: 'office-address', message: m })); app.onCertificate(); } });
 } else {
   server = http.createServer(app.handler);
 }
