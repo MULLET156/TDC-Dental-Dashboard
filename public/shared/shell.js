@@ -345,7 +345,10 @@
   function countBadge(id, counts) {
     var c = counts && counts[id];
     if (!c || id === parts.moduleId) return null;
-    return el('span', { 'class': 'tdc-modbar-count', 'data-status': c.status, text: c.value });
+    // The pill holds a number only: tile values like "4 to check" were cut off ("4 to che").
+    var n = String(c.value == null ? '' : c.value).match(/^\s*(\d[\d,]*)/);
+    if (!n) return null;
+    return el('span', { 'class': 'tdc-modbar-count', 'data-status': c.status, text: n[1], title: String(c.value) });
   }
   function pillLink(m, cls) {
     var a = el('a', { 'class': cls, href: hrefOf(m), 'data-module': m.id }, [el('span', { 'class': 'tdc-modbar-icon', 'aria-hidden': 'true', html: icon(m.icon) }), el('span', { 'class': 'tdc-modbar-name', text: m.short })]);
