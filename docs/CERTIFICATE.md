@@ -25,7 +25,7 @@ What the Dashboard does:
 - It keeps the token in `data/acme/cloudflare.token` (only the Dashboard can read it). It never shows the token again and never logs it.
 - **Stop using it** goes back to the office certificate.
 
-**Outside use (later, PLAN.md):** a Cloudflare Tunnel to the Dashboard only, behind Cloudflare Access ([truenas.md](truenas.md)). Pages then pass through Cloudflare, which signs a HIPAA BAA only on its Enterprise plan; check that before patient pages are used from outside.
+**Away from the office (Tailscale, Ryan 2026-12-11):** fill in the optional **Away address** (e.g. `remote.example.com`) and **this server's Tailscale address** (starts with `100.`, from Tailscale → Machines). The Dashboard adds a second A record (that name → the Tailscale address, DNS only) and gets **one certificate for both names**. At home or travelling, turn Tailscale on and open `https://remote.example.com:3443`. Only devices signed in to the practice's Tailscale can reach a `100.x` address, and it never clashes with a home network that also uses `192.168.1.x`. In the Tailscale access rules, allow only that address and port: `{"grants": [{"src": ["autogroup:member"], "dst": ["100.x.x.x"], "ip": ["tcp:3443"]}]}`. No subnet route is needed. Traffic is encrypted end to end between the device and the server; nothing passes through Cloudflare.
 
 **Some routers refuse DNS answers that point to an office address** (called "DNS rebinding protection"). If `office.example.com` doesn't open inside the office but the IP address does, allow the domain in the router's DNS settings, or ask whoever manages the network.
 

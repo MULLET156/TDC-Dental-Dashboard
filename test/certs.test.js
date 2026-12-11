@@ -45,7 +45,7 @@ test('DNS-01 TXT value follows RFC 8555 (sha256 of token.thumbprint)', () => {
 function fakeAcmeServer() {
   const nonces = new Set();
   const accounts = new Map();
-  const state = { txt: null, expectTxt: null, badNonceOnce: true, csrSeen: false, domain: null };
+  const state = { txt: null, txts: {}, expectTxt: null, badNonceOnce: true, csrSeen: false, domain: null, domains: [], challenged: {} };
   let base;
   const newNonce = () => { const n = crypto.randomBytes(12).toString('base64url'); nonces.add(n); return n; };
 
@@ -81,14 +81,20 @@ function fakeAcmeServer() {
         send(201, { status: 'valid' }, { Location: kid }); return;
       }
       if (req.url === '/order') {
-        state.domain = payload.identifiers[0].value;
-        send(201, { status: 'pending', authorizations: [`${base}/authz/1`], finalize: `${base}/finalize/1` }, { Location: `${base}/order/1` }); return;
+        state.domains = payload.identifiers.map((i) => i.value);
+        state.domain = state.domains[0];
+        send(201, { status: 'pending', authorizations: state.domains.map((_, i) => `${base}/authz/${i + 1}`), finalize: `${base}/finalize/1` }, { Location: `${base}/order/1` }); return;
       }
-      if (req.url === '/authz/1') {
-        const status = state.challenged && state.txt === acme.dnsTxtValue('token-123', state.jwk) ? 'valid' : 'pending';
-        send(200, { status, identifier: { type: 'dns', value: state.domain }, challenges: [{ type: 'http-01', url: `${base}/chall/0`, token: 'x' }, { type: 'dns-01', url: `${base}/chall/1`, token: 'token-123' }] }); return;
+      const az = /^\/authz\/(\d+)$/.exec(req.url);
+      if (az) {
+        const n = Number(az[1]); const d = state.domains[n - 1];
+        const want = acme.dnsTxtValue(`token-${n}23`, state.jwk);
+        const seen = state.domains.length > 1 ? state.txts[`_acme-challenge.${d}`] : state.txt;
+        const status = state.challenged[n] && seen === want ? 'valid' : 'pending';
+        send(200, { status, identifier: { type: 'dns', value: d }, challenges: [{ type: 'http-01', url: `${base}/chall/0`, token: 'x' }, { type: 'dns-01', url: `${base}/chall/${n}`, token: `token-${n}23` }] }); return;
       }
-      if (req.url === '/chall/1') { state.challenged = true; send(200, { status: 'processing' }); return; }
+      const ch = /^\/chall\/(\d+)$/.exec(req.url);
+      if (ch && ch[1] !== '0') { state.challenged[Number(ch[1])] = true; send(200, { status: 'processing' }); return; }
       if (req.url === '/finalize/1') {
         const der = Buffer.from(payload.csr, 'base64url');
         assert.equal(der[0], 0x30); state.csrSeen = true;
@@ -97,7 +103,7 @@ function fakeAcmeServer() {
       if (req.url === '/order/1') { send(200, { status: state.csrSeen ? 'valid' : 'processing', certificate: `${base}/cert/1` }); return; }
       if (req.url === '/cert/1') {
         const k = newKey();
-        send(200, selfSigned({ names: [state.domain], ...k })); return;
+        send(200, selfSigned({ names: state.domains, ...k })); return;
       }
       send(404, { detail: 'no' });
     });
@@ -160,7 +166,7 @@ function fakeCloudflare(fakeAcme) {
     const m = u.pathname.match(/^\/client\/v4\/zones\/z1\/dns_records(?:\/(\w+))?$/);
     if (!m) return reply(404, null, false);
     if (opts.method === 'GET') return reply(200, recs.filter((r) => r.type === u.searchParams.get('type') && r.name === u.searchParams.get('name')));
-    if (opts.method === 'POST') { const b = JSON.parse(opts.body); const r = { ...b, id: `r${++id}` }; recs.push(r); if (b.type === 'TXT') fakeAcme.state.txt = b.content; return reply(200, r); }
+    if (opts.method === 'POST') { const b = JSON.parse(opts.body); const r = { ...b, id: `r${++id}` }; recs.push(r); if (b.type === 'TXT') { fakeAcme.state.txt = b.content; if (fakeAcme.state.txts) fakeAcme.state.txts[b.name] = b.content; } return reply(200, r); }
     if (opts.method === 'PUT') { const i = recs.findIndex((r) => r.id === m[1]); recs[i] = { ...JSON.parse(opts.body), id: m[1] }; return reply(200, recs[i]); }
     if (opts.method === 'DELETE') { const i = recs.findIndex((r) => r.id === m[1]); recs.splice(i, 1); return reply(200, { id: m[1] }); }
     return reply(405, null, false);
@@ -229,4 +235,37 @@ test('office address: a name in a domain the token can\'t edit says so', async (
   const r = await publicCert.run({ dataDir: root, certsDir: root, fetchImpl: cf.fetchImpl, directoryUrl: 'http://127.0.0.1:9/none' });
   assert.equal(r.ok, false);
   assert.match(r.message, /None of the domains this token can edit hold office\.other\.org/);
+});
+
+test('office address + away address (Tailscale): two A records, one certificate for both names', async (t) => {
+  const fake = fakeAcmeServer();
+  const dir = await fake.start();
+  t.after(() => fake.stop());
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-addr-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dataDir = path.join(root, 'data'); const certsDir = path.join(root, 'certs');
+  const cf = fakeCloudflare(fake);
+  const opts = { dataDir, certsDir, fetchImpl: cf.fetchImpl, directoryUrl: dir, waitForDns: async () => {}, pollWaitMs: 5 };
+  const base = { name: 'office.example.com', ip: '192.168.1.200', token: GOOD_TOKEN };
+  assert.throws(() => publicCert.saveSettings(dataDir, { ...base, remote: 'remote.example.com', remoteIp: '192.168.1.200' }), /Tailscale address: it starts with 100\./);
+  assert.throws(() => publicCert.saveSettings(dataDir, { ...base, remote: 'office.example.com', remoteIp: '100.120.223.8' }), /different name/);
+  assert.throws(() => publicCert.saveSettings(dataDir, { ...base, remote: 'remote', remoteIp: '100.120.223.8' }), /full name, for example remote/);
+  assert.throws(() => publicCert.saveSettings(dataDir, { ...base, remote: 'remote.example.com', remoteIp: '100.200.1.1' }), /starts with 100\./, '100.128+ is not Tailscale');
+  publicCert.saveSettings(dataDir, { ...base, remote: 'Remote.Example.com', remoteIp: '100.120.223.8' });
+
+  const r = await publicCert.run({ ...opts, force: true });
+  assert.equal(r.ok, true, r.message);
+  assert.match(r.message, /office\.example\.com and remote\.example\.com/);
+  const a = Object.fromEntries(cf.recs.filter((x) => x.type === 'A').map((x) => [x.name, [x.content, x.proxied]]));
+  assert.deepEqual(a, { 'office.example.com': ['192.168.1.200', false], 'remote.example.com': ['100.120.223.8', false] });
+  assert.equal(cf.recs.filter((x) => x.type === 'TXT').length, 0, 'both check records removed');
+  const act = publicCert.activeFiles(dataDir, certsDir);
+  const c = new crypto.X509Certificate(fs.readFileSync(act.certFile));
+  assert.ok(c.checkHost('office.example.com') && c.checkHost('remote.example.com'), 'one certificate, both names');
+  assert.equal(publicCert.status(dataDir, certsDir).remoteActive, true);
+
+  // Adding the away name later gets a new certificate even with days left.
+  publicCert.saveSettings(dataDir, { ...base, token: '' });
+  assert.match((await publicCert.run(opts)).message, /good for \d+ more days/, 'dropping the away name keeps the certificate');
+  assert.equal(publicCert.status(dataDir, certsDir).remoteActive, false);
 });
