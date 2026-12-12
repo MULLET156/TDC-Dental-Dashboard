@@ -18,13 +18,13 @@ test('officeFromHeaders: parses the contract example and falls back part by part
   assert.deepEqual(officeFromHeaders(fakeReq('prov=1:blue,22:teal,3:red,x:slate')).prov, { 1: 'blue', 22: 'teal' });
 });
 
-test('until Settings → Office is saved, modules get no X-TDC-Office header', async (t) => {
+test('until Settings → Office is saved, modules get only names=0 in X-TDC-Office', async (t) => {
   const ctx = await startAll();
   t.after(() => ctx.close());
   const cookie = await setupOwner(ctx);
   const r = await ctx.req('GET', '/m/hello/api/headers', { cookie });
   assert.equal(r.status, 200);
-  assert.ok(!('x-tdc-office' in r.json.headers));
+  assert.equal(r.json.headers['x-tdc-office'], 'names=0', 'no patient names on Home by default (CONTRACT §5)');
 });
 
 test('Settings → Office: saved once, sent to every module; past and far-off dates dropped', async (t) => {
@@ -38,10 +38,10 @@ test('Settings → Office: saved once, sent to every module; past and far-off da
   const save = await ctx.post('/settings/office', { tz: 'America/Los_Angeles', days: ['1', '2', '3', '4'], closed: '2026-12-25\n2026-11-01\n2028-01-01\n2026-12-24' }, { cookie });
   assert.equal(save.status, 303);
   const r = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.equal(r.json.headers['x-tdc-office'], 'tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25');
+  assert.equal(r.json.headers['x-tdc-office'], 'tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25;names=0');
   // The browser can't send its own.
   const spoof = await ctx.req('GET', '/m/hello/api/headers', { cookie, headers: { 'x-tdc-office': 'tz=UTC;days=0' } });
-  assert.equal(spoof.json.headers['x-tdc-office'], 'tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25');
+  assert.equal(spoof.json.headers['x-tdc-office'], 'tz=America/Los_Angeles;days=1,2,3,4;closed=2026-12-24,2026-12-25;names=0');
 });
 
 test('Settings → Office refuses a bad time zone, no clinic days, or a bad date', async (t) => {

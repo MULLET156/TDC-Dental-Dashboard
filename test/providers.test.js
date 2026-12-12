@@ -54,17 +54,17 @@ test('Settings → Providers from the gateway list: suggested, then saved; sent 
   assert.doesNotMatch(page.text, /Add a provider/, 'no hand entry when the gateway lists them');
   // Sent even before saving (suggested colours).
   let echo = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.equal(echo.json.headers['x-tdc-office'], 'prov=1:blue,2:teal');
+  assert.equal(echo.json.headers['x-tdc-office'], 'prov=1:blue,2:teal;names=0');
   // Save a change.
   await ctx.post('/settings/providers', { c_1: 'blue', c_2: 'purple', c_99: 'teal', c_1x: 'blue' }, { cookie });
   page = await ctx.req('GET', '/settings/providers', { cookie });
   assert.doesNotMatch(page.text, />Suggested</);
   echo = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.equal(echo.json.headers['x-tdc-office'], 'prov=1:blue,2:purple');
+  assert.equal(echo.json.headers['x-tdc-office'], 'prov=1:blue,2:purple;names=0');
   // With office settings too.
   await ctx.post('/settings/office', { tz: 'America/Los_Angeles', days: ['1'] }, { cookie });
   echo = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.match(echo.json.headers['x-tdc-office'], /^tz=America\/Los_Angeles;days=1;closed=;prov=1:blue,2:purple$/);
+  assert.match(echo.json.headers['x-tdc-office'], /^tz=America\/Los_Angeles;days=1;closed=;prov=1:blue,2:purple;names=0$/);
 });
 
 test('without the gateway list, providers are added and removed by hand', async (t) => {
@@ -76,10 +76,10 @@ test('without the gateway list, providers are added and removed by hand', async 
   await ctx.post('/settings/providers/add', { provNum: 'abc', abbr: 'BAD' }, { cookie });
   assert.match((await ctx.req('GET', '/settings/providers', { cookie })).text, /whole number/);
   let echo = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.equal(echo.json.headers['x-tdc-office'], 'prov=7:blue');
+  assert.equal(echo.json.headers['x-tdc-office'], 'prov=7:blue;names=0');
   await ctx.post('/settings/providers/7/delete', {}, { cookie });
   echo = await ctx.req('GET', '/m/hello/api/headers', { cookie });
-  assert.ok(!('x-tdc-office' in echo.json.headers));
+  assert.equal(echo.json.headers['x-tdc-office'], 'names=0');
 });
 
 test('providers page is for owners and admins only', async (t) => {

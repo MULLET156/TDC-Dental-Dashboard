@@ -464,6 +464,28 @@ html .tdc-gh[data-status] { --gc: var(--s); --gc-soft: var(--s-soft); }
 .tdc-tile li a:hover { color: var(--tdc-accent-ink); }
 .tdc-tile-foot { margin-top: auto; font-family: var(--tdc-font-mono); font-size: 12px; color: var(--tdc-muted); }
 .tdc-tile-down { border-style: dashed; box-shadow: none; }
+/* Calm home (DESIGN.md §5 "Home tiles", Ryan 2026-12-12): tiles as tall as their content,
+   one number with a short label, at most 3 lines, an All clear line, a one-line start. */
+.tdc-home-grid { align-items: start; }
+.tdc-home-grid .tdc-tile { min-height: 0; }
+.tdc-tile-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tdc-tile-big .tdc-tile-value { font-size: 30px; line-height: 1.1; }
+.tdc-tile-label { color: var(--tdc-muted); font-weight: 600; }
+.tdc-tile-more { display: block; padding: 8px 0 0; border-top: 1px solid var(--tdc-line); font-weight: 700; font-size: 14px; color: var(--tdc-accent-ink); text-decoration: none; }
+.tdc-tile li a, .tdc-tile li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tdc-startline { margin: 0 0 14px; font-size: 18px; font-weight: 600; color: var(--tdc-ink); }
+.tdc-startline [data-status] { color: var(--s-text); }
+.tdc-callout-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tdc-callout-links a { color: var(--tdc-ink); font-weight: 600; }
+.tdc-allclear { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; padding: 10px 14px; border-radius: var(--tdc-radius); background: var(--tdc-ok-soft); color: var(--tdc-ink); }
+.tdc-allclear .tdc-icon { color: var(--tdc-ok); width: 20px; height: 20px; }
+.tdc-allclear a { color: var(--tdc-ink); font-weight: 600; }
+.tdc-home-tools { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin: 14px 0 0; }
+.tdc-tile-edit { display: flex; gap: 6px; margin-left: auto; }
+.tdc-tile-edit .tdc-btn { min-height: 36px; padding: 4px 10px; }
+.tdc-tile-hidden { opacity: .55; border-style: dashed; }
+.tdc-tilerole { padding: 8px 0; border-top: 1px solid var(--tdc-line); }
+.tdc-tilerole:first-of-type { border-top: 0; }
 .tdc-tile-down::before { display: none; }
 .tdc-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .tdc-link-card { min-height: 0; }
