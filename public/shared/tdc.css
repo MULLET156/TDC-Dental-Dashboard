@@ -74,6 +74,8 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
 [data-module="daysheet"] { --tdc-accent: #2B5FAE; --tdc-accent-soft: #E0E9F7; --tdc-accent-ink: #2B5FAE; }
 [data-module="finder"] { --tdc-accent: #6A3FC4; --tdc-accent-soft: #EFE8FC; --tdc-accent-ink: #6A3FC4; }
 [data-module="voice"] { --tdc-accent: #A02A72; --tdc-accent-soft: #F9E3F0; --tdc-accent-ink: #A02A72; }
+[data-module="planner"] { --tdc-accent: #A02A72; --tdc-accent-soft: #F9E3F0; --tdc-accent-ink: #A02A72; }
+[data-module="notes"] { --tdc-accent: #2E2EB8; --tdc-accent-soft: #E6E6F8; --tdc-accent-ink: #2E2EB8; }
 [data-module="numbers"] { --tdc-accent: #7A4E1C; --tdc-accent-soft: #F5E9DA; --tdc-accent-ink: #7A4E1C; }
 [data-module="insurance"] { --tdc-accent: #5B2A6E; --tdc-accent-soft: #F0E7F3; --tdc-accent-ink: #5B2A6E; }
 
@@ -118,6 +120,8 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
   :root:not([data-theme="light"]) [data-module="daysheet"] { --tdc-accent: #5A8BD6; --tdc-accent-soft: #243749; --tdc-accent-ink: #7BA2DE; }
   :root:not([data-theme="light"]) [data-module="finder"] { --tdc-accent: #9A7DD7; --tdc-accent-soft: #2F3449; --tdc-accent-ink: #AC94DE; }
   :root:not([data-theme="light"]) [data-module="voice"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
+  :root:not([data-theme="light"]) [data-module="planner"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
+  :root:not([data-theme="light"]) [data-module="notes"] { --tdc-accent: #7C7CF0; --tdc-accent-soft: #2A2D4C; --tdc-accent-ink: #9A9AF5; }
   :root:not([data-theme="light"]) [data-module="numbers"] { --tdc-accent: #C17B2C; --tdc-accent-soft: #36342A; --tdc-accent-ink: #D48F42; }
   :root:not([data-theme="light"]) [data-module="insurance"] { --tdc-accent: #A97BC0; --tdc-accent-soft: #362F45; --tdc-accent-ink: #C29BD5; }
 }
@@ -160,6 +164,8 @@ body, [data-module]:not(body) { --pg: var(--tdc-page); }
 :root[data-theme="dark"] [data-module="daysheet"] { --tdc-accent: #5A8BD6; --tdc-accent-soft: #243749; --tdc-accent-ink: #7BA2DE; }
 :root[data-theme="dark"] [data-module="finder"] { --tdc-accent: #9A7DD7; --tdc-accent-soft: #2F3449; --tdc-accent-ink: #AC94DE; }
 :root[data-theme="dark"] [data-module="voice"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
+:root[data-theme="dark"] [data-module="planner"] { --tdc-accent: #D664AA; --tdc-accent-soft: #3A3041; --tdc-accent-ink: #DD80B9; }
+:root[data-theme="dark"] [data-module="notes"] { --tdc-accent: #7C7CF0; --tdc-accent-soft: #2A2D4C; --tdc-accent-ink: #9A9AF5; }
 :root[data-theme="dark"] [data-module="numbers"] { --tdc-accent: #C17B2C; --tdc-accent-soft: #36342A; --tdc-accent-ink: #D48F42; }
 :root[data-theme="dark"] [data-module="insurance"] { --tdc-accent: #A97BC0; --tdc-accent-soft: #362F45; --tdc-accent-ink: #C29BD5; }
 
