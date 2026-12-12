@@ -34,6 +34,9 @@ const MANIFEST = {
   ],
   // CONTRACT §4: "read", "write" or "none". The sample never calls the gateway.
   opendental: 'none',
+  // CONTRACT §4 (one Settings door, 2026-12-12): the module's own settings page shows as a
+  // tile in Dashboard → Settings → Apps. The module has no Settings button of its own.
+  settings: { path: '/settings', description: 'A sample settings page.', roles: ['owner', 'admin'] },
 };
 
 function esc(s) {
@@ -183,6 +186,16 @@ ${said ? `<div class="tdc-msg tdc-msg-ok">You said: ${esc(said)}</div>` : ''}
     if (p === '/owners' && req.method === 'GET') {
       if (!hasRole(who, ['owner', 'admin'])) return send(res, 403, page(who, 'Not allowed', '<div class="tdc-card"><h1>Not allowed</h1><p>Only owners and admins can see this page.</p></div>'));
       return send(res, 200, page(who, 'Owners only', '<div class="tdc-card"><h1>Owners only</h1><p>You can see this because you are an owner or admin.</p></div>'));
+    }
+
+    // DESIGN.md §5 "One Settings door": reached only from Dashboard → Settings → Apps.
+    // "← Settings" goes back to the Dashboard's /settings (site root, not who.base).
+    if (p === '/settings' && req.method === 'GET') {
+      if (!hasRole(who, MANIFEST.settings.roles)) return send(res, 403, page(who, 'Not allowed', '<div class="tdc-card"><h1>Not allowed</h1><p>Only owners and admins can change these settings.</p></div>'));
+      return send(res, 200, page(who, 'Settings › Hello', `
+<p><a href="/settings">← Settings</a></p>
+<header class="tdc-pagehead"><h2><span data-icon="settings"></span>Settings › Hello (sample)</h2></header>
+<div class="tdc-card"><p>Settings for this app only. Suite settings are on the other tiles of the same Settings page.</p></div>`));
     }
 
     if (p === '/api/time' && req.method === 'GET') return json(res, 200, { time: new Date().toISOString(), user: who.user });
