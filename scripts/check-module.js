@@ -112,7 +112,7 @@ async function main() {
   ICONS.includes(man.icon) ? pass(`manifest.icon "${man.icon}"`) : fail(`manifest.icon must be one of: ${ICONS.join(', ')}`);
   (Array.isArray(man.roles) && man.roles.length && man.roles.every((r) => ROLES.includes(r))) ? pass('manifest.roles are valid') : fail(`manifest.roles must be a list from: ${ROLES.join(', ')}`);
   // CONTRACT §4 (#273): optional; which shared Connections groups the module gets keys for.
-  if (man.uses !== undefined) (Array.isArray(man.uses) && man.uses.every((u) => u === 'ai' || u === 'scrapers')) ? pass(`manifest.uses ${JSON.stringify(man.uses)}`) : fail('manifest.uses must be a list of "ai" and/or "scrapers"');
+  if (man.uses !== undefined) (Array.isArray(man.uses) && man.uses.every((u) => ['ai', 'scrapers', 'quickbooks'].includes(u))) ? pass(`manifest.uses ${JSON.stringify(man.uses)}`) : fail('manifest.uses must be a list of "ai", "scrapers" and/or "quickbooks"');
   if (!Array.isArray(man.nav) || !man.nav.every((n) => n && typeof n.label === 'string' && typeof n.path === 'string' && n.path.startsWith('/') && !n.path.startsWith('//'))) fail('manifest.nav must be a list of { label, path } with paths starting with "/"');
   else pass(`manifest.nav has ${man.nav.length} page(s)`);
   if (!Array.isArray(man.tiles)) { fail('manifest.tiles must be a list'); man.tiles = []; }
