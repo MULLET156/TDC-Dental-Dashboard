@@ -170,11 +170,16 @@ test('tiles: rendered from module JSON, hrefs prefixed, filtered by role and by 
   assert.deepEqual(list.json.tiles.map((x) => x.id), ['greeting'], 'owner-only tile hidden from hygienist');
   assert.equal((await ctx.req('GET', '/api/tiles/hello/owners', { cookie: hy })).status, 404);
 
-  await ctx.post('/settings/tiles', { all: 'hello/greeting', show: '' }, { cookie: owner });
-  const form = new URLSearchParams([['all', 'hello/greeting'], ['all', 'hello/owners'], ['show', 'hello/owners']]);
+  // Calm home: Settings → Home tiles picks roles per tile; none ticked = hidden for everyone.
+  const form = new URLSearchParams([['all', 'hello/greeting'], ['all', 'hello/owners'], ['roles_hello/owners', 'owner']]);
   await ctx.req('POST', '/settings/tiles', { cookie: owner, headers: { origin: ctx.origin, 'content-type': 'application/x-www-form-urlencoded' }, body: form.toString() });
-  assert.deepEqual(ctx.app.config.data.hiddenTiles, ['hello/greeting']);
+  assert.deepEqual(ctx.app.config.data.tileRoles, { 'hello/greeting': [], 'hello/owners': ['owner'] });
   assert.deepEqual((await ctx.req('GET', '/api/tiles', { cookie: owner })).json.tiles.map((x) => x.id), ['owners']);
+  assert.equal((await ctx.req('GET', '/api/tiles/hello/greeting', { cookie: hy })).status, 404);
+  const hyForm = new URLSearchParams([['all', 'hello/greeting'], ['roles_hello/greeting', 'hygienist']]);
+  await ctx.req('POST', '/settings/tiles', { cookie: owner, headers: { origin: ctx.origin, 'content-type': 'application/x-www-form-urlencoded' }, body: hyForm.toString() });
+  assert.deepEqual((await ctx.req('GET', '/api/tiles', { cookie: hy })).json.tiles.map((x) => x.id), ['greeting'], 'given to hygienists');
+  assert.deepEqual((await ctx.req('GET', '/api/tiles', { cookie: owner })).json.tiles.map((x) => x.id), ['owners'], 'not to the owner any more');
 });
 
 test('/api/nav lists modules and links for the user; settings only for owner/admin', async (t) => {
